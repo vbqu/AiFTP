@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>AiFTP • Server workspace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --edge: #dbedff18;
+      --muted: #9daabe;
+      --mint: #7fefd0;
+    }
+    body {
+      margin: 0;
+      color: #f1f5ff;
+      background:
+        radial-gradient(ellipse at 9% 12%, #134040a8, transparent 45%),
+        radial-gradient(ellipse at 94% 80%, #34347787, transparent 52%), #090e18;
+      font:
+        14px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+      min-height: 100dvh;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--edge);
+      background: #ffffff07;
+      border-radius: 10px;
+      padding: 9px 13px;
+      transition: 0.18s;
+    }
+    button {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #ffffff12;
+      border-color: #ffffff30;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .primary {
+      background: var(--mint);
+      color: #08241e;
+      font-weight: 600;
+    }
+    .primary:hover {
+      background: #a5ffe9;
+    }
+    input,
+    textarea,
+    select {
+      min-width: 0;
+      width: 100%;
+      background: #080f1c99;
+      outline: none;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      border-color: var(--mint);
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    header,
+    .row,
+    .title,
+    footer,
+    .path,
+    .spread,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .spread,
+    .title,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      height: 82px;
+      padding: 0 2.4vw;
+    }
+    .brand {
+      font-size: 23px;
+      font-weight: 650;
+      letter-spacing: -0.9px;
+      gap: 9px;
+    }
+    .brand svg {
+      height: 32px;
+      width: 32px;
+    }
+    .brand span {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      border-left: 1px solid var(--edge);
+      padding-left: 17px;
+      margin-left: 10px;
+      color: var(--muted);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(355px, 38fr) minmax(0, 62fr);
+      gap: 18px;
+      margin: 0 2.4vw;
+      height: calc(100dvh - 128px);
+      min-height: 600px;
+    }
+    section,
+    dialog {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 21px;
+      border: 1px solid #d6f1ff20;
+      background: linear-gradient(125deg, #d9e8ff06, #15213514), #0f1622a6;
+      box-shadow:
+        inset 0 1px #ffffff08,
+        0 16px 40px #04091624;
+      backdrop-filter: blur(26px);
+      overflow: hidden;
+    }
+    .title {
+      padding: 18px 22px;
+      min-height: 70px;
+      border-bottom: 1px solid var(--edge);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.27px;
+    }
+    .title button,
+    .subtle {
+      font-weight: 400;
+      font-size: 13px;
+      color: #c5d3e4;
+      padding: 7px 10px;
+    }
+    .ghost {
+      background: none;
+      border-color: transparent;
+      padding: 7px;
+      color: var(--muted);
+    }
+    small,
+    footer,
+    .muted,
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    #status {
+      font-size: 13px;
+      color: #b6c5dc;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--mint);
+      border-radius: 100%;
+      box-shadow: 0 0 9px #81ffe86e;
+      display: inline-block;
+    }
+    .tag {
+      color: #8bf2da;
+      border: 1px solid #62e9c32e;
+      background: #62e9c30d;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+    #chat,
+    #files {
+      overflow: auto;
+      flex: 1;
+      scrollbar-width: thin;
+    }
+    #chat {
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    #intro {
+      margin: auto 0;
+      animation: fade 0.35s ease;
+    }
+    .art {
+      display: block;
+      width: 189px;
+      height: 122px;
+      margin: 0 auto 10px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: -0.9px;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      color: #a7b5ca;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    #intro p {
+      text-align: center;
+      margin: 8px auto 23px;
+      max-width: 320px;
+    }
+    .hint {
+      width: 100%;
+      justify-content: start;
+      padding: 11px 14px;
+      margin: 4px 0;
+      color: #d4deed;
+      font-size: 13px;
+      background: #d6e7ff06;
+    }
+    .hint svg:first-child {
+      color: #82d8c8;
+    }
+    .hint svg:last-child {
+      margin-left: auto;
+      color: #8796ad;
+      width: 15px;
+    }
+    #compose {
+      margin: 0 18px 17px;
+      border-radius: 16px;
+      background: #ffffff06;
+      border: 1px solid #99b7d344;
+      padding: 12px;
+      box-shadow: 0 6px 16px #05081930;
+    }
+    #compose:focus-within {
+      border-color: #85f3d9aa;
+    }
+    #prompt {
+      border: none;
+      background: none;
+      resize: none;
+      padding: 2px 3px;
+      height: 64px;
+    }
+    #compose button {
+      padding: 8px;
+    }
+    #send svg {
+      width: 20px;
+      height: 20px;
+    }
+    #log {
+      padding: 0 19px 8px;
+      color: var(--mint);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+      max-height: 85px;
+      overflow: auto;
+    }
+    .msg {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      animation: fade 0.2s ease;
+      font-size: 14px;
+    }
+    .user {
+      background: #8adfde12;
+      border: 1px solid #8adfde22;
+      border-radius: 14px 14px 3px 14px;
+      margin-left: 9%;
+      padding: 12px 15px;
+      align-self: end;
+    }
+    .answer {
+      padding: 7px 0;
+    }
+    .note {
+      font: 12px/1.6 monospace;
+      color: #93acae;
+    }
+    .path {
+      padding: 16px 20px;
+      gap: 4px;
+    }
+    .path input {
+      max-width: 180px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .path span {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: monospace;
+      font-size: 13px;
+      color: #b7c8df;
+    }
+    .file {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 19% 16%;
+      padding: 0 24px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      text-align: left;
+      min-height: 49px;
+      border: 0;
+      border-top: 1px solid #ffffff0b;
+      border-radius: 0;
+      background: none;
+      color: var(--muted);
+    }
+    .file span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: #e3eaf7;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .file b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 400;
+    }
+    .file span:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .file svg {
+      height: 21px;
+      width: 21px;
+    }
+    .thead {
+      min-height: 35px;
+      background: #03091736;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+    }
+    .thead span:first-child {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #foot {
+      border-top: 1px solid var(--edge);
+      padding: 14px 22px;
+    }
+    footer {
+      padding: 12px 2.6vw;
+    }
+    footer span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    footer svg {
+      height: 14px;
+    }
+    dialog {
+      display: none;
+      position: fixed;
+      background: #151e2cf7;
+      color: inherit;
+      width: min(510px, 94%);
+      max-height: 90dvh;
+      overflow: auto;
+      padding: 23px;
+    }
+    dialog[open] {
+      display: block;
+      animation: fade 0.2s ease;
+    }
+    dialog::backdrop {
+      background: #020711b5;
+      backdrop-filter: blur(5px);
+    }
+    dialog p {
+      margin: 13px 0;
+    }
+    dialog label {
+      display: block;
+      margin: 10px 0;
+      flex: 1;
+    }
+    label input,
+    label select {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+      color: #fff;
+    }
+    dialog .spread {
+      flex-wrap: wrap;
+    }
+    dialog h2 {
+      overflow-wrap: anywhere;
+      max-width: 88%;
+    }
+    dialog select {
+      background: #151e2c;
+    }
+    .wide {
+      width: min(920px, 95%);
+    }
+    #editor,
+    pre {
+      font:
+        14px/1.65 Consolas,
+        monospace;
+      padding: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #080e18ab;
+      border-radius: 12px;
+    }
+    #editor {
+      resize: vertical;
+      height: 50vh;
+      tab-size: 2;
+      margin: 13px 0;
+    }
+    pre {
+      max-height: 48vh;
+      overflow: auto;
+    }
+    .add {
+      color: #83eecc;
+      background: #41c99210;
+    }
+    .minus {
+      color: #ffabb2;
+      background: #fa667911;
+    }
+    #notice {
+      position: fixed;
+      z-index: 3;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #273a50;
+      padding: 12px 20px;
+      border-radius: 12px;
+      max-width: 95%;
+      overflow-wrap: anywhere;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #error {
+      color: #ffb7bd;
+      overflow-wrap: anywhere;
+    }
+    #pending {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      overflow: auto;
+      max-height: 105px;
+      padding: 0 17px;
+    }
+    #pending button {
+      color: var(--mint);
+      margin-bottom: 9px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+    @media (max-height: 810px) {
+      .art {
+        height: 80px;
+      }
+      #intro p {
+        margin: 5px auto 12px;
+      }
+      .hint {
+        padding: 8px 12px;
+      }
+      #chat {
+        padding: 12px 18px;
+      }
+      .file {
+        min-height: 42px;
+      }
+    }
+    @media (max-width: 850px) {
+      .brand span,
+      #status,
+      .file span:nth-child(2) {
+        display: none;
+      }
+      .file {
+        grid-template-columns: minmax(0, 1fr) 25%;
+        padding: 0 14px;
+      }
+      main {
+        gap: 10px;
+        grid-template-columns: minmax(290px, 1fr) minmax(0, 1.2fr);
+      }
+      .title {
+        padding: 13px;
+        gap: 5px;
+      }
+      .path {
+        padding: 10px;
+      }
+      .path input {
+        max-width: 115px;
+      }
+      .row {
+        gap: 6px;
+      }
+    }
+    @media (max-width: 680px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      section {
+        height: 660px;
+      }
+      .title {
+        min-height: 55px;
+      }
+      header {
+        height: 66px;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      header button {
+        font-size: 12px;
+        padding: 9px;
+      }
+      .title .row {
+        gap: 6px;
+      }
+      .art {
+        height: 80px;
+      }
+      footer {
+        font-size: 10px;
+      }
+      #notice {
+        width: 90%;
+      }
+      .hint {
+        white-space: normal;
+        text-align: left;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 32">
+          <path fill="#8affda" d="M1 27 13 5h7L8 27Zm11 0 10-18 4 7-6 11Z" />
+          <path fill="#83b6ff" d="M23 27l5-8 4 8Z" /></svg
+        >AiFTP<span>Server workspace</span>
+      </div>
+      <div class="row">
+        <div id="status" class="row"></div>
+        <button id="connect" data-icon="plug">Connect SFTP</button
+        ><button
+          id="exit"
+          class="ghost"
+          title="End session"
+          data-icon="exit"
+        ></button>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="title">
+          <div class="row">
+            <span data-icon="spark" style="color: var(--mint)"></span>Assistant
+          </div>
+          <div class="row">
+            <button id="model" data-icon="settings">AI settings</button
+            ><button
+              id="clear"
+              class="ghost"
+              data-icon="plus"
+              title="Clear conversation"
+            ></button>
+          </div>
+        </div>
+        <div id="chat">
+          <div id="intro">
+            <svg class="art" viewBox="0 0 200 130" fill="none">
+              <defs>
+                <linearGradient id="glass" x2="1" y2="1">
+                  <stop stop-color="#98ffe0" stop-opacity=".85" />
+                  <stop offset=".48" stop-color="#45c7ff" stop-opacity=".25" />
+                  <stop offset="1" stop-color="#8675ff" stop-opacity=".9" />
+                </linearGradient>
+                <radialGradient id="halo">
+                  <stop stop-color="#48d3f0" stop-opacity=".29" />
+                  <stop offset="1" stop-color="#4db9ef" stop-opacity="0" />
+                </radialGradient>
+                <path
+                  id="tile"
+                  d="M48 53Q42 49 48 45L93 20Q100 16 107 20L152 45Q158 49 152 53L107 78Q100 82 93 78Z"
+                  fill="url(#glass)"
+                  stroke="#bafefa"
+                  stroke-width="1"
+                />
+              </defs>
+              <ellipse cx="100" cy="69" rx="100" ry="61" fill="url(#halo)" />
+              <use href="#tile" y="34" opacity=".43" />
+              <use href="#tile" y="17" opacity=".71" />
+              <use href="#tile" />
+              <path
+                fill="#defefe"
+                d="M100 31Q102 46 126 49Q102 52 100 67Q98 52 74 49Q98 46 100 31M156 11l2 7 7 2-7 2-2 7-2-7-7-2 7-2M39 75l2 5 5 2-5 1-2 6-1-6-6-1 6-2"
+              />
+            </svg>
+            <h1>What should we change?</h1>
+            <p id="blurb"></p>
+            <div id="ideas"></div>
+          </div>
+          <div id="messages"></div>
+        </div>
+        <div id="log"></div>
+        <div id="pending"></div>
+        <div id="compose">
+          <textarea
+            id="prompt"
+            maxlength="4000"
+            placeholder="Ask about your server files…"
+            aria-label="Message"
+          ></textarea>
+          <div class="spread">
+            <button class="ghost" id="provider" data-icon="spark">Demo</button
+            ><button
+              class="primary"
+              data-icon="arrow"
+              title="Send"
+              id="send"
+            ></button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="title">
+          <div class="row">
+            <span data-icon="server"></span>Files
+            <span class="tag" id="kind">Demo</span>
+          </div>
+          <div class="row">
+            <button
+              title="Refresh"
+              id="refresh"
+              class="ghost"
+              data-icon="refresh"
+            ></button
+            ><button id="upload" data-icon="upload">Upload</button
+            ><button id="new" data-icon="plus">New file</button>
+          </div>
+        </div>
+        <div class="path">
+          <button class="ghost" id="home" data-icon="home" title="Root"></button
+          ><button class="ghost" id="up" data-icon="up" title="Parent"></button
+          ><span id="dir"></span
+          ><input
+            id="filter"
+            placeholder="Filter files…"
+            aria-label="Filter files"
+          />
+        </div>
+        <div class="file thead">
+          <span>Name ↑</span><span>Type</span><span>Size</span>
+        </div>
+        <div id="files"></div>
+        <div class="spread" id="foot">
+          <small id="count"></small><small>UTF-8 editor</small>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span data-icon="shield">Review before write</span
+      ><span>AiFTP 0.1 · by vbqu</span>
+    </footer>
+    <input hidden id="picker" type="file" />
+    <dialog id="dialog">
+      <div class="spread">
+        <h2 id="heading"></h2>
+        <button
+          class="ghost"
+          id="close"
+          title="Close"
+          data-icon="close"
+        ></button>
+      </div>
+      <div id="form"></div>
+      <p id="error" role="alert"></p>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const shapes = {
+        spark:
+          "M10 3Q10 12 1 12Q10 12 10 21Q10 12 19 12Q10 12 10 3M19 2v6m-3-3h6",
+        server: "M3 4H21V10H3ZM3 14H21V20H3ZM6 7h1m-1 10h1",
+        folder: "M2 5Q2 4 4 4H10L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z",
+        file: "M5 3H14L19 8V21H5ZM14 3V9H19M9 13H15M9 17H14",
+        refresh: "M20 10A8 8 0 1 0 19 17M20 4V10H14",
+        plug: "M7 3v6m10-6v6M4 9h16M6 9v4a6 6 0 0 0 12 0V9m-6 10v3",
+        exit: "M12 2v10M6 5a9 9 0 1 0 12 0",
+        settings: "M3 7h5m5 0h8M3 17h9m5 0h4M8 5h5v4H8zM12 15h5v4h-5z",
+        plus: "M4 12h16M12 4v16",
+        arrow: "M12 20V4m-7 7 7-7 7 7",
+        home: "M3 11 12 3 21 11V21H15V14H9V21H3Z",
+        up: "M20 12H4M11 5l-7 7 7 7",
+        upload: "M12 16V3M6 9l6-6 6 6M3 16v5h18v-5",
+        shield: "M12 2 3 6V12Q4 19 12 22Q20 19 21 12V6ZM8 12l3 3 5-6",
+        close: "M5 5l14 14M19 5 5 19",
+        go: "M6 18 18 6M6 6h12v12",
+        users:
+          "M9 3a4 4 0 1 0 .1 0M2 21V19Q2 14 9 14T16 19V21M16 4q6 3 0 6M18 14q4 1 4 6",
+      };
+      function icon(k) {
+        return (
+          '<svg viewBox="0 0 24 24" fill="' +
+          (k === "folder" ? "#86baff" : "none") +
+          '" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          shapes[k] +
+          '"/></svg>'
+        );
+      }
+      document
+        .querySelectorAll("[data-icon]")
+        .forEach((x) =>
+          x.insertAdjacentHTML("afterbegin", icon(x.dataset.icon)),
+        );
+      const token = location.hash.slice(1) || sessionStorage.getItem("session");
+      if (token) {
+        sessionStorage.setItem("session", token);
+        history.replaceState(null, "", "/");
+      }
+      let cwd = "",
+        state,
+        working = false,
+        timer;
+      function notice(s) {
+        clearTimeout(timer);
+        $("notice").textContent = s;
+        timer = setTimeout(() => ($("notice").textContent = ""), 6000);
+      }
+      async function api(action, body = {}) {
+        const r = await fetch("/" + action, {
+          method: "POST",
+          headers: { "X-AiFTP": token, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) throw Error(data.error || "Session expired. Reopen AiFTP.");
+        return data;
+      }
+      async function job(fn) {
+        if (working) return;
+        working = true;
+        $("error").textContent = "";
+        $("send").disabled = true;
+        document.body.style.cursor = "progress";
+        try {
+          await fn();
+        } catch (e) {
+          let m = e.message || "Reopen AiFTP.";
+          if ($("dialog").open) $("error").textContent = m;
+          else notice(m);
+        } finally {
+          working = false;
+          $("send").disabled = false;
+          document.body.style.cursor = "";
+        }
+      }
+      const bind = (id, fn) => ($(id).onclick = () => job(fn));
+      function make(tag, content = "", cls = "") {
+        let el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = content;
+        return el;
+      }
+      function modal(title, html, wide = false) {
+        $("heading").textContent = title;
+        $("form").innerHTML = html;
+        $("error").textContent = "";
+        $("dialog").classList.toggle("wide", wide);
+        if (!$("dialog").open) $("dialog").showModal();
+      }
+      function closeModal() {
+        $("dialog").close();
+        $("form").replaceChildren();
+      }
+      $("close").onclick = () => {
+        if (!working) closeModal();
+      };
+      $("dialog").oncancel = (e) => {
+        e.preventDefault();
+        if (!working) closeModal();
+      };
+      const join = (n) => (cwd ? cwd + "/" + n : n);
+      function renderFiles() {
+        const items = state.items
+          .filter((x) =>
+            x.name.toLowerCase().includes($("filter").value.toLowerCase()),
+          )
+          .sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
+        $("files").replaceChildren();
+        for (const item of items) {
+          const { name, dir, size } = item;
+          const ext = name.split(".").pop().toLowerCase();
+          const [kind, color] = dir
+            ? ["Folder", "#8bc1ff"]
+            : {
+                yml: ["YAML", "#ac9afe"],
+                yaml: ["YAML", "#ac9afe"],
+                properties: ["Properties", "#6fefd1"],
+                json: ["JSON", "#ffc98c"],
+                txt: ["Text", "#b6c4df"],
+                log: ["Log", "#86d1ff"],
+              }[ext] || ["File", "#b6c4df"];
+          const row = make("button", "", "file"),
+            cell = make("span");
+          cell.innerHTML = icon(dir ? "folder" : "file");
+          cell.firstChild.style.color = color;
+          cell.append(make("b", name));
+          row.append(
+            cell,
+            make("span", kind),
+            make(
+              "span",
+              dir
+                ? "—"
+                : size < 1024
+                  ? size + " B"
+                  : (size / 1024).toFixed(1) + " KB",
+            ),
+          );
+          row.onclick = () =>
+            job(() => (dir ? refresh(join(name)) : openFile(join(name))));
+          $("files").append(row);
+        }
+        if (!items.length)
+          $("files").append(
+            make(
+              "p",
+              $("filter").value
+                ? "No matching files."
+                : "This folder is empty.",
+              "path",
+            ),
+          );
+        $("count").textContent = items.length + " items";
+      }
+      async function refresh(path = cwd) {
+        const data = await api("list", { path });
+        if (cwd !== path) $("filter").value = "";
+        cwd = path;
+        state = data;
+        $("dir").textContent = "/" + cwd;
+        $("dir").title = "/" + cwd;
+        $("up").disabled = !cwd;
+        $("status").replaceChildren(
+          make("i", "", "dot"),
+          make("span", data.name),
+        );
+        $("kind").textContent = data.demo ? "Demo" : "SFTP";
+        $("connect").innerHTML =
+          icon("plug") + (data.demo ? "Connect SFTP" : "Disconnect");
+        $("provider").replaceChildren(
+          make(
+            "span",
+            data.provider === "Off" ? "Choose model" : data.provider + "  ▾",
+          ),
+        );
+        $("pending").replaceChildren();
+        for (let x of data.pending) {
+          let b = make("button", "Review · " + x.path, "subtle");
+          b.onclick = () => job(() => review(x.id));
+          $("pending").append(b);
+        }
+        $("blurb").textContent =
+          data.provider === "Demo"
+            ? "Try a change on the sample Minecraft server. Nothing leaves this demo."
+            : data.provider === "Off"
+              ? "Choose a model to let the assistant inspect this server folder."
+              : "Ask " +
+                data.provider +
+                " to inspect files and propose changes in this workspace.";
+        $("ideas").replaceChildren();
+        const ideas =
+          data.provider === "Demo"
+            ? [
+                "Set the limit to 40 players",
+                "Set view distance to 8",
+                "Set 60 players and view distance to 6",
+              ]
+            : [
+                "Summarize this server folder",
+                "Review the configuration files",
+                "Explain the latest log errors",
+              ];
+        ideas.forEach((s, i) => {
+          const b = make("button", "", "hint");
+          b.innerHTML = icon(["users", "settings", "file"][i]) + s + icon("go");
+          b.onclick = () => {
+            $("prompt").value = s;
+            $("prompt").focus();
+          };
+          $("ideas").append(b);
+        });
+        renderFiles();
+      }
+      $("filter").oninput = renderFiles;
+      bind("up", () => refresh(cwd.split("/").slice(0, -1).join("/")));
+      bind("home", () => refresh(""));
+      bind("refresh", () => refresh());
+      function clearChat() {
+        $("intro").hidden = false;
+        $("messages").replaceChildren();
+        $("prompt").value = "";
+        $("log").textContent = "";
+      }
+      bind("clear", clearChat);
+      function msg(s, cls) {
+        $("intro").hidden = true;
+        $("messages").append(make("div", s, "msg " + cls));
+        $("chat").scrollTop = $("chat").scrollHeight;
+      }
+      function settings() {
+        modal(
+          "AI settings",
+          '<label>Provider<select id="service"><option>Off</option>' +
+            (state.demo ? "<option>Demo</option>" : "") +
+            '<option>Ollama</option><option>OpenAI</option></select></label><div id="options"><label>Model ID<input id="modelid" maxlength="120"></label><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
+        );
+        const service = $("service");
+        service.value = state.provider;
+        service.onchange = () => {
+          const cloud = service.value === "OpenAI";
+          $("options").hidden = !cloud && service.value !== "Ollama";
+          $("keyrow").hidden = !cloud;
+          $("agree").checked = false;
+          $("modelid").value =
+            service.value === state.provider ? state.model : "";
+          $("modelid").placeholder = cloud
+            ? "Chat Completions model ID"
+            : "Installed Ollama model";
+          $("access").textContent =
+            (cloud
+              ? "OpenAI receives prompts, file names and text the agent reads. API charges may apply."
+              : "Requests go to Ollama on this PC. Choose a local model for offline use.") +
+            " Use a dedicated folder without secrets or private data. Every write needs your approval.";
+        };
+        service.onchange();
+        bind("save", async () => {
+          if (!$("options").hidden && !$("agree").checked)
+            throw Error("Confirm folder access first.");
+          await api("settings", {
+            provider: service.value,
+            model: $("modelid").value,
+            key: $("key").value,
+          });
+          closeModal();
+          clearChat();
+          await refresh();
+        });
+      }
+      bind("model", settings);
+      bind("provider", settings);
+      bind("connect", async () => {
+        if (!state.demo) {
+          if (confirm("Disconnect and discard pending changes?")) {
+            await api("disconnect");
+            clearChat();
+            await refresh("");
+          }
+          return;
+        }
+        modal(
+          "Connect SFTP",
+          '<p>Use a dedicated account restricted to your server folder. Connection details stay in this session.</p><div class="row"><label style="flex:3">Host<input id="host" placeholder="sftp.example.com"></label><label>Port<input type="number" id="port" value="22"></label></div><label>Username<input id="user" autocomplete="off"></label><label>Password<input type="password" id="password" autocomplete="off"></label><label>Server folder<input id="root" value="."></label><label>Verified host key fingerprint<input id="pin" placeholder="SHA256:…"></label><p>Get the fingerprint from your hosting provider. Connecting resets the demo.</p><button id="go" class="primary">Connect</button>',
+        );
+        bind("go", async () => {
+          const server = {};
+          for (let k of ["host", "port", "user", "root", "pin", "password"])
+            server[k] = k === "password" ? $(k).value : $(k).value.trim();
+          if (!server.host || !server.user || !server.password)
+            throw Error("Enter host, username and password.");
+          $("go").textContent = "Connecting…";
+          try {
+            await api("connect", { server });
+            clearChat();
+            closeModal();
+            await refresh("");
+          } finally {
+            if ($("go")) $("go").textContent = "Connect";
+          }
+        });
+      });
+      async function ask() {
+        const prompt = $("prompt").value.trim();
+        if (!prompt) return;
+        if (state.provider === "Off") return settings();
+        if (state.pending.length) throw Error("Review pending changes first.");
+        msg(prompt, "user");
+        $("prompt").value = "";
+        $("log").textContent = "Inspecting workspace…";
+        const interval = setInterval(async () => {
+          try {
+            const d = await api("trace");
+            if (working) $("log").textContent = d.trace.join("  ·  ");
+          } catch {}
+        }, 600);
+        try {
+          const result = await api("ask", { prompt });
+          msg((await api("trace")).trace.join("\n"), "note");
+          msg(result.reply, "answer");
+          await refresh();
+        } catch (e) {
+          msg(e.message, "answer");
+          $("prompt").value = prompt;
+        } finally {
+          clearInterval(interval);
+          $("log").textContent = "";
+        }
+      }
+      bind("send", ask);
+      $("prompt").onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          job(ask);
+        }
+      };
+      async function openFile(path) {
+        const r = await api("read", { path });
+        editor(path, r.data, r.data, r.undo);
+      }
+      function editor(path, before, initial, undo = false) {
+        modal(
+          path || "New file",
+          (before === null
+            ? '<label>File name<input id="filename" placeholder="config.yml"></label>'
+            : "") +
+            '<textarea id="editor" aria-label="File content" spellcheck="false"></textarea><div class="spread"><button id="download">Download</button>' +
+            (undo ? '<button id="undo">Restore previous</button>' : "") +
+            '<button id="propose" class="primary">Review changes</button></div>',
+          true,
+        );
+        if (before === null) $("filename").value = path;
+        $("editor").value = initial;
+        const content = () =>
+          before?.includes("\r\n")
+            ? $("editor").value.replaceAll("\n", "\r\n")
+            : $("editor").value;
+        bind("download", () => {
+          let a = make("a");
+          a.download = path.split("/").pop() || "file.txt";
+          a.href = URL.createObjectURL(new Blob([content()]));
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        });
+        if (undo)
+          bind("undo", async () => {
+            const r = await api("undo", { path });
+            await refresh();
+            await review(r.id);
+          });
+        bind("propose", async () => {
+          let name = path;
+          if (before === null) {
+            let f = $("filename").value.trim();
+            if (!f || f.includes("/")) throw Error("Enter one file name.");
+            if (state.items.some((x) => x.name === f))
+              throw Error("Open the existing file to edit it.");
+            name = join(f);
+          }
+          const r = await api("stage", {
+            path: name,
+            before,
+            after: content(),
+          });
+          await refresh();
+          await review(r.id);
+        });
+      }
+      bind("new", () => editor("", null, ""));
+      bind("upload", () => $("picker").click());
+      $("picker").onchange = () =>
+        job(async () => {
+          let f = $("picker").files[0];
+          $("picker").value = "";
+          if (!f) return;
+          if (f.size > 262144)
+            throw Error("Upload a UTF-8 file up to 256 KiB.");
+          const data = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(await f.arrayBuffer());
+          if (state.items.some((x) => x.name === f.name)) {
+            const p = join(f.name),
+              r = await api("read", { path: p });
+            editor(p, r.data, data);
+          } else editor(f.name, null, data);
+        });
+      async function review(id) {
+        const r = await api("diff", { id });
+        modal(
+          r.path,
+          '<p id="explain"></p><pre id="diff"></pre><div class="spread"><button id="discard">Discard</button><button id="apply" class="primary">Apply change</button></div>',
+          true,
+        );
+        $("explain").textContent = state.demo
+          ? "Demo only. Changes stay in memory."
+          : r.new
+            ? "Create a new file on this server."
+            : "A plaintext backup will be saved locally before writing.";
+        for (let line of r.lines) {
+          $("diff").append(
+            make(
+              "div",
+              line.replace(/\r?\n$/, "") || " ",
+              line.startsWith("+")
+                ? "add"
+                : line.startsWith("-")
+                  ? "minus"
+                  : "",
+            ),
+          );
+        }
+        if (!r.lines.length) $("diff").textContent = "Create an empty file.";
+        for (let a of ["apply", "discard"])
+          bind(a, async () => {
+            const result = await api(a, { id });
+            closeModal();
+            msg(
+              (a === "apply" ? "Applied · " : "Discarded · ") +
+                r.path +
+                (result.backup ? "\nBackup · " + result.backup : ""),
+              "note",
+            );
+            await refresh();
+          });
+      }
+      bind("exit", async () => {
+        if (confirm("End this session and discard pending changes?")) {
+          await api("exit");
+          sessionStorage.clear();
+          document.body.replaceChildren(
+            make("p", "Session ended. You can close this tab.", "path"),
+          );
+        }
+      });
+      if (location.protocol === "file:")
+        notice("Launch AiFTP with Install.cmd or python app.py.");
+      else job(() => refresh(""));
+    </script>
+  </body>
+</html>
