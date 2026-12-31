@@ -485,6 +485,88 @@
         width: 90%;
       }
     }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.99);
+      }
+    }
+    @keyframes shade {
+      from {
+        background: transparent;
+      }
+    }
+    @keyframes rotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0.25;
+      }
+    }
+    #log:not(:empty)::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 7px;
+      background: currentColor;
+      border-radius: 50%;
+      vertical-align: 2px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button,
+      input,
+      select,
+      #compose {
+        transition:
+          background-color 120ms,
+          color 120ms,
+          border-color 120ms,
+          opacity 120ms,
+          transform 100ms;
+      }
+      button:not(.file):enabled:active {
+        transform: scale(0.97);
+      }
+      .file svg,
+      .hint svg {
+        transition: transform 140ms ease-out;
+      }
+      .file:hover svg {
+        transform: translateX(2px);
+      }
+      .hint:hover svg {
+        transform: translate(1px, -1px);
+      }
+      dialog[open] {
+        animation: reveal 160ms ease-out;
+      }
+      dialog[open]::backdrop {
+        animation: shade 150ms ease-out;
+      }
+      #intro,
+      .msg,
+      #pending button,
+      #notice:not(:empty),
+      #error:not(:empty) {
+        animation: rise 160ms ease-out;
+      }
+      #log:not(:empty)::before {
+        animation: pulse 1.15s ease-in-out infinite;
+      }
+      #refresh.loading svg {
+        animation: rotate 0.75s linear infinite;
+      }
+    }
   </style>
   <body>
     <header>
@@ -689,12 +771,24 @@
         el.textContent = content;
         return el;
       }
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      function slideIn(el, x) {
+        if (reducedMotion.matches) return;
+        el.animate(
+          [
+            { opacity: 0.35, transform: "translateX(" + x + "px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 160, easing: "ease-out" },
+        );
+      }
       function modal(title, html, wide = false) {
         $("heading").textContent = title;
         $("form").innerHTML = html;
         $("error").textContent = "";
         $("dialog").classList.toggle("wide", wide);
         if (!$("dialog").open) $("dialog").showModal();
+        else slideIn($("form"), 6);
       }
       function closeModal() {
         $("dialog").close();
@@ -762,7 +856,19 @@
         $("count").textContent = items.length + " items";
       }
       async function refresh(path = cwd) {
-        const data = await api("list", { path });
+        const direction = path === cwd ? 0 : path.length > cwd.length ? 1 : -1;
+        let data;
+        const spinner = setTimeout(
+          () => $("refresh").classList.add("loading"),
+          180,
+        );
+        try {
+          data = await api("list", { path });
+        } finally {
+          clearTimeout(spinner);
+          $("refresh").classList.remove("loading");
+        }
+
         if (cwd !== path) $("filter").value = "";
         cwd = path;
         state = data;
@@ -812,6 +918,10 @@
           $("ideas").append(b);
         });
         renderFiles();
+        if (direction) {
+          $("files").scrollTop = 0;
+          slideIn($("files"), direction * 9);
+        }
       }
       $("filter").oninput = renderFiles;
       bind("up", () => refresh(cwd.split("/").slice(0, -1).join("/")));
@@ -908,10 +1018,12 @@
         msg(prompt, "user");
         $("prompt").value = "";
         $("log").textContent = "Inspecting workspace…";
+        let active = true;
         const interval = setInterval(async () => {
           try {
             const d = await api("trace");
-            if (working) $("log").textContent = d.trace.join("  ·  ");
+            if (active && d.trace.length)
+              $("log").textContent = d.trace.join("  ·  ");
           } catch {}
         }, 600);
         try {
@@ -923,6 +1035,7 @@
           msg(e.message, "answer");
           $("prompt").value = prompt;
         } finally {
+          active = false;
           clearInterval(interval);
           $("log").textContent = "";
         }
