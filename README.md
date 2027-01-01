@@ -1,8 +1,8 @@
 # AiFTP
 
-An SFTP workspace for websites, APIs, game servers and other services. Ask the assistant to find a setting on the left. Browse the server, edit files and review each proposed change on the right.
+An SFTP workspace for websites, APIs, game servers and other services. Ask the assistant to find a setting while you browse files alongside the chat. Review edits line by line, then apply or undo them in the same workspace.
 
-**[Download the source and Windows installer](https://github.com/vbqu/AiFTP/archive/refs/heads/main.zip)** · [Review screenshot](review.png) · MIT · by [vbqu](https://github.com/vbqu)
+**[Download the source and Windows installer](https://github.com/vbqu/AiFTP/archive/refs/heads/main.zip)** · [Grid view](grid.png) · [Change review](review.png) · [Undo](undo.png) · MIT · by [vbqu](https://github.com/vbqu)
 
 ![AiFTP showing the sample staging server and assistant](preview.png)
 
@@ -29,15 +29,26 @@ The Python app opens a local browser tab. Opening index.html directly does not s
 
 ## Navigate the workspace
 
-Use **/** to filter the current folder and **Esc** to clear the filter. Click a column heading to sort, or a folder in the path to go back. On small screens, switch between **Assistant** and **Files**. The assistant tab counts proposals waiting for review.
+Switch between the file list and [grid view](grid.png). Click a column heading to sort by name, type, modification time or size. Folders stay first. Modification times come from the server and appear in your browser’s local time. The demo uses sample dates.
 
-In the editor, **Ctrl+Enter** or **Cmd+Enter** opens a numbered diff. Check the original and new lines before choosing **Apply change**. Closing a review keeps the proposal pending.
+Drag the divider to resize the assistant. Double-click to reset. The browser remembers the layout for this local address. On small screens, switch between **Assistant** and **Files**. The assistant tab counts proposals waiting for review. AiFTP follows your system’s reduced motion setting.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+K or Cmd+K | Find a file in this folder or run a workspace action |
+| / | Filter the current folder |
+| Esc | Clear the filter or close an open menu or dialog |
+| Arrow keys | Move between files, or resize the focused divider |
+| Enter | Open the selected result or reset the focused divider |
+| Ctrl+Enter or Cmd+Enter in the editor | Review edits in a numbered diff |
+
+Right-click a file or use **…** to edit it, download it or copy its path within the workspace. Drop a single text file onto the browser to inspect it in the editor. **Review changes** opens the diff. Closing the review keeps the proposal pending. **Apply change** writes the file.
 
 ## Connect your server
 
 Use **Connect SFTP** with a password-based account, port, server folder and the SHA256 host key fingerprint from your provider. Use a dedicated SFTP account limited on the server to the intended folder. The client skips symbolic links. Limit access on the server even when using a smaller workspace in AiFTP.
 
-Open a file to edit or download it. **Upload** stages a local text file for review. **New file** creates a file in the current folder. This first version handles UTF-8 files up to 256 KiB. It does not transfer binary files or archives. It supports SFTP only.
+**Upload** opens a local text file for review. **New file** starts a draft in the current folder. AiFTP handles UTF-8 files up to 256 KiB. It does not transfer binary files or archives. It supports SFTP only.
 
 ## Connect a local MCP client
 
@@ -101,4 +112,4 @@ python ui_test.py
 MCP_BROWSER=1 python -m unittest test_mcp
 ```
 
-The SFTP test uses the local OpenSSH subsystem where available and skips SSH authentication. The model loop is tested with scripted responses. The browser test regenerates both screenshots. Live provider calls, remote authentication and Windows setup still need validation on their target systems.
+The SFTP test uses the local OpenSSH subsystem where available and skips SSH authentication. The model loop is tested with scripted responses. The Chromium test covers keyboard navigation, uploads, downloads, responsive layouts, provider controls and the review workflow. It also regenerates the screenshots in this README. Live provider calls, remote authentication and Windows setup still need validation on their target systems.

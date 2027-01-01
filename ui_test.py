@@ -10,19 +10,61 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         p = b.new_page(viewport={"width": 1360, "height": 904}, reduced_motion="reduce")
-        p.set_default_timeout(4000)
+        p.set_default_timeout(8000)
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.goto(proc.stdout.readline().strip())
-        p.wait_for_selector("#files button")
+        p.wait_for_selector("#files .openFile")
         p.screenshot(path="preview.png")
+        p.click("[data-sort=modified]")
+        assert p.locator("#files .openFile b").first.inner_text() == "logs"
+        p.click("[data-sort=name]")
+        p.focus("#split")
+        initial = p.locator("#assistant").bounding_box()["width"]
+        p.keyboard.press("ArrowRight")
+        assert p.locator("#assistant").bounding_box()["width"] == initial + 20
+        p.keyboard.press("Enter")
+        assert p.locator("#assistant").bounding_box()["width"] == initial
+        p.click("#grid")
+        p.screenshot(path="grid.png")
+        assert p.get_attribute("#grid", "aria-pressed") == "true"
+        p.locator("#files .openFile").first.focus()
+        p.keyboard.press("ArrowRight")
+        assert p.evaluate("document.activeElement.innerText") == "logs"
+        p.reload()
+        p.wait_for_selector("#browser.grid .openFile")
+        p.click("#list")
+        p.locator("#files .openFile").filter(has_text="README.md").click(button="right")
+        with p.expect_download() as downloaded:
+            p.locator("#fileMenu button").filter(has_text="Download").click()
+        assert downloaded.value.suggested_filename == "README.md"
+        assert "# Staging" in downloaded.value.path().read_text()
+        p.keyboard.press("Control+k")
+        p.fill("#finder","readme")
+        p.press("#finder","Enter")
+        assert p.input_value("#editor").startswith("# Staging")
+        p.click("#close")
+        data = p.evaluate_handle("""() => {
+            const dt = new DataTransfer();
+            dt.items.add(new File(["new document"],"draft.txt",{type:"text/plain"}));
+            return dt;
+        }""")
+        p.dispatch_event("#files","dragover",{"dataTransfer":data})
+        assert p.is_visible("#drop")
+        p.dispatch_event("#files","drop",{"dataTransfer":data})
+        assert p.input_value("#filename") == "draft.txt"
+        assert p.input_value("#editor") == "new document"
+        p.click("#close")
+        assert not p.is_visible("#drop")
+        assert p.locator("#files .openFile").filter(has_text="draft.txt").count() == 0
+        assert p.locator("#pending button").count() == 0
         p.keyboard.press("/")
         assert p.evaluate("document.activeElement.id")== "filter"
         p.fill("#filter","json")
-        assert p.locator("#files button").count()==1
+        assert p.locator("#files .openFile").count()==1
         p.keyboard.press("Escape")
         p.click("[data-sort=size]")
-        assert p.locator("#files button b").all_inner_texts()[5]=="server.properties"
+        assert p.locator("#files .openFile b").all_inner_texts()[5]=="server.properties"
         p.click("[data-sort=name]")
         p.click(".hint")
         p.click("#send")
@@ -32,9 +74,12 @@ try:
         p.screenshot(path="review.png")
         p.click("#apply")
         p.wait_for_selector("#dialog", state="hidden")
+        p.wait_for_selector("#messages .revision")
+        p.screenshot(path="undo.png")
         p.click("#messages .revision .row button")
         assert p.inner_text("#apply")=="Revert changes"
         assert "+workers: 2" in p.inner_text("#diff")
+        p.screenshot(path="revert.png")
         p.click("#discard")
         p.click("#messages .revision .row button")
         p.click("#apply")
@@ -69,14 +114,21 @@ try:
         p.get_by_text("plugins", exact=True).click()
         p.get_by_text("Welcome", exact=True).wait_for()
         p.click("#home")
-        p.wait_for_selector("#files button")
-        for width in [360, 390, 768, 1024]:
+        p.wait_for_selector("#files .openFile")
+        p.click("#grid")
+        for width in [320, 360, 390, 768, 1024]:
             p.set_viewport_size(dict(width=width, height=820))
-            assert p.evaluate(
-                "document.documentElement.scrollWidth <= innerWidth"
-            ), width
+            if width <= 760:
+                p.click("#filesTab")
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            assert p.evaluate("""() => [...document.querySelectorAll('#files .file')].every(row => {
+                const card = row.getBoundingClientRect();
+                return card.width > 0 && [...row.children].every(child =>
+                    child.getBoundingClientRect().bottom <= card.bottom + 1);
+            })"""), width
         p.set_viewport_size(dict(width=390,height=844))
         p.click("#filesTab")
+        p.click("#list")
         p.get_by_text("web",exact=True).first.click()
         p.get_by_text("index.html",exact=True).wait_for()
         p.get_by_role("button",name="Root",exact=True).last.click()
@@ -123,6 +175,12 @@ try:
         assert p.input_value("#preset") == "gpt-oss:20b"
         p.click("#close")
         assert p.inner_text("#permission") == "Ask first"
+        p.emulate_media(reduced_motion="no-preference")
+        p.click("#grid")
+        p.click("#quick")
+        p.wait_for_selector("#finder")
+        p.press("#finder","Escape")
+        p.wait_for_selector("#dialog",state="hidden")
         assert not errors, errors
         b.close()
         print("UI passed")

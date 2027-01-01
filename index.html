@@ -1,828 +1,1941 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><title>AiFTP • Server workspace</title>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    AiFTP • Server workspace
+  </title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
     :root {
       color-scheme: dark;
-      --edge: #2b2c30;
-      --muted: #a0a1a8;
-      --focus: #99bfff;
+      --ink: #f3f3f5;
+      --dim: #a4a6b0;
+      --muted: #898c97;
+      --gold: #ffc462;
+      --edge: #ffffff19;
+      --line: #ffffff10;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font:
+        14px/1.5 Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: var(--ink);
+      background: #0c0d10;
+      -webkit-font-smoothing: antialiased;
+    }
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #ffffff20 transparent;
+    }
+    [hidden],
+    #notice:empty,
+    #pending:empty,
+    #log:empty,
+    #error:empty {
+      display: none !important;
+    }
+    #tabs {
+      display: none;
     }
     body {
       margin: 0;
-      color: #e7e7e9;
-      background: #131416;
-      font:
-        14px/1.5 "Segoe UI",
-        Arial,
-        sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 8% -18%, #47342457, transparent 46%),
+        radial-gradient(ellipse at 96% 95%, #222d422b, transparent 46%), #0c0d10;
+    }
+    ::selection {
+      background: #ffc15a4a;
+      color: white;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      vertical-align: middle;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      line-height: 1.28;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      gap: 10px;
+    }
+    h1 svg {
+      width: 19px;
+      height: 19px;
+      color: var(--gold);
+    }
+    h2 {
+      font-size: 18px;
     }
     button,
     input,
-    textarea,
-    select {
+    select,
+    textarea {
       font: inherit;
       color: inherit;
-      border: 1px solid #37383c;
-      border-radius: 6px;
-      padding: 6px 10px;
-      background: #1f2023;
+      min-width: 0;
+      outline: none;
     }
     button {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.25;
       cursor: pointer;
+      flex: none;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
       white-space: nowrap;
-      font-size: 13px;
+      border: 1px solid var(--edge);
+      background: #ffffff09;
+      color: #e4e5e9;
+      padding: 7px 12px;
+      border-radius: 9px;
+      box-shadow:
+        0 1px 2px #0001,
+        inset 0 1px 0 #ffffff05;
+      -webkit-tap-highlight-color: transparent;
     }
-    button:hover:enabled {
-      background: #2b2c31;
+    button:not([disabled]):hover {
+      background-color: #ffffff12;
+      border-color: #ffffff2b;
       color: white;
     }
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.38;
       cursor: default;
     }
-    .primary {
-      background: #eeeef0;
-      color: #151618;
+    button:focus-visible,
+    #split:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
+    .ghost,
+    .file,
+    .thead button,
+    #fileMenu button,
+    .option {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .ghost {
+      color: var(--dim);
+      padding: 6px;
+      min-width: 32px;
+      min-height: 32px;
+    }
+    .ghost:enabled:hover,
+    #fileMenu button:hover,
+    .option:hover {
+      border-color: transparent;
+      background: #ffffff0d;
+    }
+    .primary,
+    #new {
+      color: #291a02;
+      background-color: #ffc460;
+      background-image: linear-gradient(180deg, #ffffff33, #ffb53850);
       font-weight: 600;
+      border-color: #ffcf80;
+      box-shadow:
+        inset 0 1px #fff3,
+        0 1px 4px #0002;
     }
-    .primary:hover:enabled {
-      background: white;
-      color: black;
+    .primary:enabled:hover,
+    #new:enabled:hover {
+      color: #261904;
+      background-color: #ffd486;
+      border-color: #ffe0a2;
     }
-    input,
-    textarea,
-    select {
-      width: 100%;
-      min-width: 0;
-      background: #131416;
+    .primary:focus-visible,
+    #new:focus-visible {
+      outline-color: #291a02;
+      outline-offset: -4px;
     }
-    :focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 1px;
-    }
-    svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      vertical-align: middle;
-    }
-    header,
     .row,
+    .spread,
+    header,
+    .brand,
+    .server,
     .title,
     .path,
-    .spread,
-    .brand {
+    .file > span,
+    .search,
+    #view,
+    #foot span {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
+      min-width: 0;
     }
-    header,
     .spread,
     .title {
       justify-content: space-between;
     }
     header {
-      height: 56px;
-      padding: 0 18px;
-      background: #191a1d;
-      border-bottom: 1px solid var(--edge);
+      padding: 0 23px;
+      height: 69px;
+      flex: none;
+      gap: 22px;
     }
     .brand {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.4px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      gap: 9px;
     }
     .brand svg {
-      height: 21px;
-      width: 21px;
+      width: 29px;
+      height: 29px;
+      color: var(--gold);
+    }
+    .server {
+      border-left: 1px solid #ffffff25;
+      padding-left: 22px;
+      gap: 10px;
     }
     #status {
       font-size: 13px;
-      color: #c5c6cb;
-      margin-right: 10px;
-      overflow: hidden;
+      color: #dcdbdf;
+      gap: 9px;
     }
-    #status span {
+    #status span,
+    #provider span,
+    #dir button,
+    .file b,
+    .option span {
       overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 34vw;
+      text-overflow: ellipsis;
     }
     .dot {
-      width: 6px;
-      height: 6px;
-      background: #77cfa1;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
+      background: #71dfac;
+      box-shadow: 0 0 0 4px #69e5ab13;
       flex: none;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: #bebfc9;
+      border-radius: 6px;
+      background: #ffffff09;
+      border: 1px solid var(--edge);
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .actions {
+      gap: 9px;
+      flex: none;
+    }
+    header .actions {
+      margin-left: auto;
+      gap: 12px;
+    }
+    #quick {
+      gap: 9px;
+      padding: 5px 8px;
+      color: #aaabb5;
+      font-weight: 400;
+    }
+    kbd {
+      font:
+        11px/1.5 Inter,
+        "Segoe UI",
+        sans-serif;
+      border: 1px solid #ffffff21;
+      border-radius: 4px;
+      color: #aaaeb8;
+      background: #ffffff05;
+      min-width: 18px;
+      text-align: center;
+      padding: 0 4px;
+    }
+    #connect {
+      height: 36px;
+      padding: 7px 15px;
+    }
+    #connect.live {
+      background: #ffffff0a;
+      color: #eee;
+      border-color: var(--edge);
+    }
+    #connect.live:hover,
+    #exit:hover,
+    #clear:hover {
+      color: #fba39a;
+      background: #ff827814;
+    }
+    #exit svg {
+      width: 18px;
+      height: 18px;
     }
     main {
       display: grid;
-      grid-template-columns: clamp(330px, 33vw, 540px) minmax(0, 1fr);
-      height: calc(100dvh - 56px);
-      min-height: 400px;
+      grid-template-columns: var(--pane, 33%) 14px minmax(0, 1fr);
+      margin: 0 16px 16px;
+      flex: 1;
+      min-height: 0;
     }
-    section {
+    main section {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
+      isolation: isolate;
+      border: 1px solid var(--edge);
+      border-radius: 18px;
       overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 4px 16px #0002,
+        inset 0 1px #ffffff04;
     }
-    section:first-child {
-      background: #17181b;
-      border-right: 1px solid var(--edge);
+    #assistant {
+      background:
+        radial-gradient(ellipse 95% 56% at 48% 0%, #ffd69208, transparent),
+        linear-gradient(165deg, #1c1c20ee, #16171bf7 42%, #16171c);
+    }
+    #browser {
+      container-type: inline-size;
+      background: linear-gradient(145deg, #17181cf7, #14151a 80%);
+    }
+    #split {
+      display: grid;
+      place-items: center;
+      cursor: col-resize;
+      touch-action: none;
+      border-radius: 8px;
+    }
+    #split:before {
+      content: "";
+      width: 3px;
+      height: 40px;
+      border-radius: 4px;
+      background: #ffffff1a;
+    }
+    #split:hover:before,
+    #split.drag:before {
+      background: var(--gold);
     }
     .title {
-      padding: 0 18px;
-      height: 54px;
-      border-bottom: 1px solid var(--edge);
-      font-size: 14px;
-      font-weight: 600;
+      height: 62px;
+      padding: 0 20px;
       flex: none;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff01;
     }
-    .title .row {
-      gap: 7px;
+    #assistant .title {
+      padding-right: 14px;
     }
-    .ghost,
-    .hint {
-      background: none;
-      border-color: transparent;
-      padding: 6px;
-      color: var(--muted);
+    .tools {
+      gap: 4px;
     }
-    small,
-    .muted,
-    label,
-    .tag {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 400;
+    #model svg,
+    #history svg,
+    #clear svg {
+      width: 18px;
+      height: 18px;
     }
-    .tag {
-      border-left: 1px solid #404146;
-      padding-left: 9px;
-      margin-left: 4px;
-    }
-    #chat,
-    #files {
-      overflow: auto;
-      flex: 1;
-      scrollbar-width: thin;
+    #history:enabled {
+      color: var(--gold);
     }
     #chat {
-      padding: 18px;
       display: flex;
       flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
     #intro {
-      margin: auto 0 2px;
+      width: 100%;
+      margin: auto 0;
+      padding: 16px clamp(18px, 2.1vw, 38px) 25px;
+      text-align: center;
     }
-    p,
-    h2 {
-      margin: 0;
+    #art {
+      width: 100%;
+      height: clamp(115px, 18vh, 172px);
+      max-width: 320px;
+      overflow: visible;
+      background: radial-gradient(ellipse closest-side, #f8ac3b14, transparent);
     }
-    p {
-      color: var(--muted);
-      font-size: 13px;
+    #art g[transform^="rotate"] {
+      filter: drop-shadow(0 7px 6px #0004);
+    }
+    #art .bubble {
+      filter: drop-shadow(0 4px 5px #39250844);
     }
     #blurb {
-      margin: 0 0 8px 3px;
+      font-size: clamp(20px, 1.75vw, 26px);
+      font-weight: 620;
+      letter-spacing: -0.045em;
+      margin-top: 12px;
+      text-wrap: balance;
+    }
+    #context {
+      max-width: 300px;
+      margin: 9px auto 0;
+      color: var(--dim);
+      text-wrap: balance;
+      font-size: 13px;
+      line-height: 1.62;
+    }
+    #ideas {
+      display: grid;
+      gap: 9px;
+      margin: 26px auto 0;
+      max-width: 380px;
     }
     .hint {
-      display: flex;
+      min-height: 46px;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 450;
       justify-content: flex-start;
-      white-space: normal;
       text-align: left;
-      color: #dadbe0;
-      gap: 10px;
-      padding: 6px 3px;
+      padding: 10px 14px;
+      border: 1px solid #ffffff14;
+      background: #ffffff04;
+      border-radius: 11px;
+      gap: 11px;
+      white-space: normal;
     }
-    .hint svg {
-      color: #93959e;
-      width: 14px;
+    .hint svg:first-child {
+      color: #c3c4ce;
     }
-    #compose {
-      margin: 0 14px 14px;
-      border: 1px solid #3b3c41;
-      border-radius: 10px;
-      background: #202124;
-      padding: 9px;
+    .hint svg:last-child {
+      width: 15px;
+      margin-left: auto;
+      color: var(--muted);
     }
-    #compose:focus-within {
-      border-color: #767881;
+    .hint:enabled:hover {
+      background: #ffbf5709;
+      border-color: #ffcf7740;
     }
-    #prompt {
-      border: none;
-      background: none;
-      resize: none;
-      padding: 3px 4px;
-      height: 64px;
-      outline: none;
+    .hint:enabled:hover svg {
+      color: var(--gold);
     }
-    #compose button {
-      padding: 6px;
+    #messages {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    #send {
-      border-radius: 7px;
-    }
-    #log {
-      padding: 0 16px 9px;
-      color: #b1bfce;
-      font-size: 12px;
-      overflow-wrap: anywhere;
-      max-height: 85px;
-      overflow: auto;
+    #messages:empty {
+      display: none;
     }
     .msg {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      margin: 12px 0;
+      line-height: 1.6;
     }
-    .user {
-      background: #292b30;
-      border-radius: 10px;
-      margin-left: auto;
-      padding: 9px 13px;
-      width: fit-content;
-      max-width: 92%;
+    .msg.user {
+      align-self: flex-end;
+      background: #ffffff0b;
+      border: 1px solid #ffffff10;
+      border-radius: 15px 15px 4px 15px;
+      padding: 10px 14px;
+      max-width: 95%;
     }
-    .note {
-      font: 12px/1.6 monospace;
-      color: #a8b1be;
+    .msg.note,
+    #log {
+      font: 12px/1.6 var(--mono);
+      color: var(--dim);
+      overflow-wrap: anywhere;
     }
-    .path {
-      padding: 10px 16px;
-      gap: 3px;
+    .msg.note {
+      border-left: 2px solid #ffffff26;
+      padding-left: 12px;
     }
-    .path input {
-      max-width: 190px;
-      padding: 5px 9px;
-      font-size: 13px;
+    .msg.answer:before {
+      content: "AiFTP";
+      display: block;
+      font:
+        600 12px/1.5 Inter,
+        sans-serif;
+      color: var(--gold);
+      margin-bottom: 5px;
     }
-    .path span {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font: 13px monospace;
-      margin: 0 7px;
-    }
-    .file {
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 21% 15%;
-      padding: 0 20px;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      text-align: left;
-      height: 38px;
-      border: 0;
-      border-bottom: 1px solid #ffffff0a;
-      border-radius: 0;
-      background: none;
-      color: var(--muted);
-    }
-    .file span:first-child {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #e4e5e9;
+    .revision {
+      border: 1px solid #ffffff18;
+      background: linear-gradient(135deg, #ffffff08, #ffffff03);
+      padding: 14px;
+      border-radius: 12px;
       min-width: 0;
     }
-    .file b {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 400;
-    }
-    .file span:last-child {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    .thead {
-      height: 32px;
-      background: #1c1d20;
-      border-block: 1px solid var(--edge);
-      font-size: 12px;
-    }
-    .thead span:first-child {
-      color: var(--muted);
-    }
-    #foot {
-      border-top: 1px solid var(--edge);
-      padding: 8px 20px;
-    }
-    dialog {
-      background: #1b1c20;
-      border: 1px solid #393a3e;
-      border-radius: 12px;
-      color: inherit;
-      width: min(460px, 94%);
-      max-height: 90dvh;
-      overflow: auto;
-      padding: 20px;
-    }
-    dialog::backdrop {
-      background: #0009;
-    }
-    dialog p {
-      margin: 12px 0;
-    }
-    dialog label {
+    .revisionPath {
+      width: 100%;
       display: block;
-      margin: 10px 0;
-      flex: 1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: left;
+      color: #f5f6fa;
+      font-weight: 550;
+      padding: 2px 0;
+      margin: 3px 0 9px;
     }
-    label input,
-    label select {
-      display: block;
-      margin-top: 5px;
-      font-size: 14px;
-      color: #fff;
+    .revisionPath:hover {
+      text-decoration: underline;
     }
-    dialog .spread {
+    .revision small {
+      color: #82d8ac;
+    }
+    .revision .row {
       flex-wrap: wrap;
     }
-    dialog h2 {
+    .revision .row button:first-child {
+      color: var(--gold);
+    }
+    #pending {
+      overflow: auto;
+      max-height: 28%;
+      padding: 0 16px;
+      flex: none;
+    }
+    .proposal {
+      display: flex;
+      gap: 6px;
+      padding-top: 7px;
+    }
+    .proposal button {
+      font-size: 12px;
+      white-space: normal;
+      min-height: 38px;
+      padding: 8px 11px;
+    }
+    .proposal .subtle {
+      flex: 1;
+      justify-content: flex-start;
       overflow-wrap: anywhere;
-      max-width: 85%;
-      font-size: 16px;
+      text-align: left;
+      color: var(--gold);
+      border: 1px solid #ffc26a40;
+      background: #ffc26a0b;
     }
-    .wide {
-      width: min(900px, 95%);
+    #log {
+      padding: 6px 19px;
+      max-height: 65px;
+      overflow: auto;
     }
-    #editor,
-    pre {
-      font:
-        14px/1.65 Consolas,
-        monospace;
-      padding: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      background: #111214;
+    #log:before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 9px;
+      background: var(--gold);
+    }
+    #compose {
+      border: 1px solid #ffffff26;
+      margin: 15px;
+      padding: 13px 10px 9px;
+      border-radius: 15px;
+      background: linear-gradient(155deg, #25262c, #202126);
+      box-shadow:
+        0 7px 20px #0002,
+        inset 0 1px #ffffff08;
+    }
+    #compose:focus-within {
+      border-color: #feca756e;
+      box-shadow:
+        0 0 0 3px #ffc46709,
+        0 6px 20px #0002;
+    }
+    #prompt {
+      display: block;
+      resize: none;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 2px 5px;
+      line-height: 1.5;
+      height: 56px;
+      max-height: min(160px, 24vh);
+      margin-bottom: 5px;
+    }
+    ::placeholder {
+      color: #9799a5;
+      opacity: 1;
+    }
+    #provider,
+    #permission {
+      font-size: 12px;
+      font-weight: 450;
+      min-width: 0;
+      padding: 5px 6px;
+      color: #d0d1d9;
+      gap: 6px;
+    }
+    #compose .row {
+      gap: 3px;
+    }
+    #provider {
+      flex: 0 1 auto;
+    }
+    #provider svg,
+    #permission svg {
+      width: 15px;
+      height: 15px;
+    }
+    #permission {
+      color: #babcc6;
+    }
+    #permission[aria-pressed="true"] {
+      background: #ffcb6b12;
+      color: var(--gold);
+      border-color: #ffcb6b33;
+    }
+    #send {
+      margin-left: auto;
+      padding: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+    #send svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+    .path {
+      padding: 14px 18px;
+      gap: 5px;
+      flex: none;
+    }
+    .path #up {
+      margin-right: 3px;
+    }
+    #home,
+    #up {
+      min-width: 28px;
+      padding: 4px;
+    }
+    #dir {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      min-width: 0;
+      overflow: auto;
+      scrollbar-width: none;
+      gap: 3px;
+      margin-right: 8px;
+    }
+    #dir b {
+      color: #737681;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    #dir button {
+      padding: 4px 5px;
+      max-width: 175px;
+      display: block;
+    }
+    #dir button:last-child {
+      color: var(--ink);
+    }
+    .search {
+      min-height: 35px;
+      border: 1px solid #ffffff17;
+      background: #0b0c105c;
+      border-radius: 9px;
+      font-size: 13px;
+      padding: 6px 9px;
+      width: clamp(160px, 26%, 272px);
+      color: var(--muted);
+      gap: 8px;
+      flex: none;
+    }
+    .search input {
+      background: none;
+      border: none;
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      color: var(--ink);
+      width: 100%;
+    }
+    .search:focus-within {
+      border-color: #ffc4628c;
+      color: var(--gold);
+    }
+    #view {
+      position: relative;
+      background: #0b0c1066;
+      border: 1px solid var(--edge);
+      padding: 3px;
+      gap: 2px;
+      border-radius: 9px;
+      margin-left: 6px;
+    }
+    #view button {
+      position: relative;
+      width: 30px;
+      min-height: 27px;
+      padding: 4px 6px;
       border-radius: 6px;
+      color: #9699a4;
     }
-    #editor {
-      resize: vertical;
-      height: 50vh;
-      tab-size: 2;
-      margin: 13px 0;
+    #view button[aria-pressed="true"] {
+      color: #fff;
+      background: none;
     }
-    pre {
+    #view:before {
+      content: "";
+      position: absolute;
+      inset: 3px auto 3px 3px;
+      width: 30px;
+      border-radius: 6px;
+      background: #ffffff16;
+      box-shadow:
+        inset 0 0 0 1px #ffffff0f,
+        0 1px 3px #0002;
+      pointer-events: none;
+    }
+    #browser.grid #view:before {
+      transform: translateX(32px);
+    }
+    .file {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) 16% 21% 10% 32px;
+      width: 100%;
+      gap: 10px;
+    }
+    .thead {
+      padding: 0 18px 0 24px;
+      min-height: 37px;
+      flex: none;
+      background: #ffffff04;
+      border-block: 1px solid var(--line);
+    }
+    .thead button {
+      min-height: 28px;
+      background: transparent !important;
+      border: none;
+      color: #979aa6;
+      font-size: 12px;
+      justify-content: start;
+      padding: 0 2px;
+    }
+    .thead button[data-sort="size"],
+    .bytes {
+      justify-content: flex-end;
+    }
+    .thead .sorted {
+      color: #dcdde4;
+    }
+    .thead .sorted:after {
+      content: "↑";
+      font-size: 14px;
+      color: var(--gold);
+    }
+    .thead .sorted.desc:after {
+      content: "↓";
+    }
+    #files {
+      flex: 1;
+      min-height: 0;
+      padding: 0 10px 12px;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #files .file {
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      min-height: clamp(46px, 6.1vh, 60px);
+      padding: 0 18px 0 24px;
+      width: calc(100% + 20px);
+      margin: 0 -10px;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .openFile {
+      padding: 0 2px;
+      justify-content: flex-start;
+      background: none;
+      box-shadow: none;
+      border: 0;
+      color: #e7e8ee;
+      font-size: 14px;
+      gap: 12px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .openFile:before {
+      position: absolute;
+      content: "";
+      inset: 2px 8px;
+      border-radius: 8px;
+    }
+    .openFile:focus-visible {
+      outline: none;
+    }
+    .openFile:focus-visible:before {
+      outline: 2px solid #ffc562ad;
+      outline-offset: -2px;
+    }
+    .openFile:enabled:hover {
+      background: transparent;
+    }
+    .file b {
+      font-weight: 470;
+      letter-spacing: -0.012em;
+    }
+    .file .fileIcon {
+      width: 22px;
+      height: 22px;
+    }
+    .bytes {
+      font-variant-numeric: tabular-nums;
+    }
+    .file .more {
+      z-index: 1;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 5px;
+      color: var(--muted);
+    }
+    .file .more svg {
+      width: 16px;
+    }
+    #files .file:hover,
+    #files .file:focus-within,
+    #files .file.chosen {
+      background: #ffffff06;
+    }
+    #files .file.touched b {
+      color: #ffce7e;
+    }
+    #files .file.pending b:after {
+      content: " •";
+      color: var(--gold);
+    }
+    #foot {
+      border-top: 1px solid var(--line);
+      min-height: 42px;
+      padding: 0 22px;
+      flex: none;
+      color: #9497a4;
+      font-size: 12px;
+    }
+    #encoding svg {
+      width: 15px;
+    }
+    #browser.grid #files {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+      gap: 12px;
+      align-content: start;
+      grid-auto-rows: max-content;
+      padding: 16px 20px;
+    }
+    #browser.grid .file:not(.thead) {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      width: auto;
+      margin: 0;
+      min-height: 126px;
+      padding: 20px 10px 14px;
+      background-color: #ffffff03;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    #browser.grid .file:not(.thead):is(:hover, :focus-within, .chosen) {
+      background: #ffffff08;
+      border-color: #ffffff23;
+    }
+    #browser.grid .openFile {
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    #browser.grid .folder .type {
+      display: flex;
+    }
+    #browser.grid .fileIcon {
+      width: 44px;
+      height: 44px;
+    }
+    #browser.grid .openFile b {
+      max-width: 100%;
+    }
+    #browser.grid .openFile:before {
+      inset: 0;
+      border-radius: 12px;
+    }
+    #browser.grid .file .more {
+      position: absolute;
+      top: 6px;
+      right: 5px;
+    }
+    #browser.grid .file span {
+      font-size: 12px;
+    }
+    #browser.grid .file .modified,
+    #browser.grid .file:not(.folder) .type,
+    #browser.grid .folder .bytes {
+      display: none;
+    }
+    .empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 13px;
+      min-height: 200px;
+      grid-column: 1/-1;
+      color: var(--dim);
+      font-size: 14px;
+      text-align: center;
+    }
+    .empty svg {
+      height: 35px;
+      width: 35px;
+      color: #858893;
+    }
+    #drop {
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed var(--gold);
+      border-radius: 13px;
+      background: #16171ddb;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+      z-index: 3;
+      backdrop-filter: blur(9px);
+    }
+    #drop span {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    /* Overlays and the editor */
+    dialog,
+    #fileMenu,
+    #notice {
+      background: linear-gradient(150deg, #25262bf7, #1b1c21fa);
+      border: 1px solid #ffffff20;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        inset 0 1px #ffffff08,
+        0 28px 95px #0007,
+        0 6px 22px #0003;
+      color: var(--ink);
+    }
+    #fileMenu {
+      position: fixed;
+      z-index: 5;
+      width: 194px;
+      border-radius: 12px;
+      padding: 5px;
+    }
+    #fileMenu button,
+    .option {
+      width: 100%;
+      text-align: left;
+      justify-content: start;
+      padding: 9px 10px;
+      gap: 10px;
+    }
+    #fileMenu svg,
+    .option svg {
+      color: var(--dim);
+    }
+    #fileMenu button:focus-visible,
+    .option:focus-visible {
+      background: #ffc46210;
+    }
+    dialog {
+      width: min(464px, 95vw);
+      max-width: 95vw;
+      max-height: 92dvh;
+      border-radius: 18px;
+      padding: 0;
+    }
+    dialog::backdrop {
+      background: #050609aa;
+      backdrop-filter: blur(6px);
+    }
+    dialog.wide {
+      width: min(900px, 95vw);
+    }
+    .modalTitle {
+      border-bottom: 1px solid var(--line);
+      padding: 16px 18px 16px 22px;
+    }
+    #heading {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.025em;
+    }
+    #close {
+      border: 1px solid var(--line);
+      background: #ffffff04;
+    }
+    #form {
+      padding: 20px 22px 22px;
+    }
+    #form:has(#finder) {
+      padding: 14px;
+    }
+    #options {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 0 12px;
+    }
+    #options > * {
+      grid-column: 1/-1;
+    }
+    #options > label:first-child,
+    #options > label:has(#effort) {
+      grid-column: auto;
+      grid-row: 1;
+      min-width: 0;
+    }
+    #form p,
+    #error {
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    #error {
+      padding: 0 22px;
+      color: #ffaaa0;
+      overflow-wrap: anywhere;
+    }
+    #form p b {
+      color: #eeeeef;
+    }
+    #form label {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e0e1e6;
+      margin: 0 0 15px;
+    }
+    #form label:has(#agree) {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    #form label:has(#agree) input {
+      margin: 3px 0 0;
+      accent-color: var(--gold);
+      width: 15px !important;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    #form :is(input:not([type="checkbox"]), select) {
+      display: block;
+      width: 100%;
+      background: #121318c4;
+      border: 1px solid #ffffff1f;
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-weight: 400;
+      height: 40px;
+      margin-top: 6px;
+      color: var(--ink);
+    }
+    #form :is(input:not([type="checkbox"]), select):focus,
+    .editArea:focus-within {
+      border-color: #ffc26088;
+      box-shadow: 0 0 0 3px #ffc46209;
+    }
+    #form option {
+      background: #212228;
+    }
+    #form #effortInfo {
+      font-size: 12px;
+      margin-top: -8px;
+    }
+    #form #access {
+      border-left: 2px solid #ffc46288;
+      padding-left: 12px;
+    }
+    #save,
+    #go {
+      width: 100%;
+      min-height: 40px;
+    }
+    #form .spread {
+      flex-wrap: wrap;
+    }
+    #form .revision + .revision {
+      margin-top: 10px;
+    }
+    #form #finder {
+      margin: 0 0 9px;
+    }
+    #choices {
       max-height: 48vh;
       overflow: auto;
     }
+    #choices p {
+      padding: 8px;
+      margin: 0;
+    }
+    .option {
+      justify-content: flex-start;
+      min-height: 40px;
+    }
+    .option em {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      font-style: normal;
+    }
+    .option.active {
+      background: #ffffff0b;
+    }
+    .editArea,
+    #diff {
+      background: #101116;
+      border-radius: 11px;
+      border: 1px solid var(--edge);
+      font: 13px/1.75 var(--mono);
+      tab-size: 2;
+    }
+    .editArea {
+      display: flex;
+      overflow: hidden;
+      height: clamp(120px, 48vh, 530px);
+    }
+    .gutter,
+    #editor {
+      font: inherit;
+      margin: 0;
+      border: none;
+      padding: 14px;
+      resize: none;
+      white-space: pre;
+    }
+    .gutter {
+      text-align: right;
+      color: #7a7e8d;
+      border-right: 1px solid var(--line);
+      background: #ffffff02;
+      overflow: hidden;
+      min-width: 46px;
+    }
+    #editor {
+      background: transparent;
+      flex: 1;
+      overflow: auto;
+      tab-size: 2;
+      caret-color: var(--gold);
+    }
+    #editMeta {
+      display: flex;
+      justify-content: space-between;
+      font: 12px/1.5 var(--mono);
+      color: var(--dim);
+      padding: 9px 2px 18px;
+    }
+    #editMeta .dirty {
+      color: var(--gold);
+    }
+    .editButtons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #propose {
+      margin-left: auto;
+    }
+    #summary {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      margin: 0 0 14px;
+    }
+    #summary span {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
     .add {
-      color: #9edcb4;
-      background: #41c99210;
+      background: #16372c;
+      color: #a6f2c5;
     }
     .minus {
-      color: #ffabb2;
-      background: #fa667911;
+      background: #411f29;
+      color: #ffb6ba;
+    }
+    .hunk {
+      background: #1d2634;
+      color: #a4bfed;
+    }
+    #diff {
+      overflow: auto;
+      max-height: 46vh;
+      margin: 0 0 20px;
+      padding: 10px 0;
+      overscroll-behavior: contain;
+    }
+    #diff > div {
+      display: flex;
+      min-width: 100%;
+      width: max-content;
+      padding: 2px 0;
+    }
+    #diff i {
+      width: 5ch;
+      padding-right: 1ch;
+      color: #9397a3;
+      text-align: right;
+      font-style: normal;
+      user-select: none;
+      flex: none;
+    }
+    #diff span {
+      border-left: 1px solid var(--line);
+      padding: 0 16px;
     }
     #notice {
       position: fixed;
-      bottom: 40px;
+      bottom: 32px;
       left: 50%;
       transform: translateX(-50%);
-      background: #33353a;
-      padding: 12px 20px;
-      border-radius: 8px;
-      max-width: 95%;
+      border-radius: 11px;
+      max-width: 92vw;
+      width: max-content;
+      padding: 10px 16px;
+      font-size: 13px;
       overflow-wrap: anywhere;
+      z-index: 8;
+      pointer-events: none;
     }
-    #notice:empty,
-    #error:empty,
-    [hidden] {
-      display: none !important;
+    .ended {
+      margin: auto;
+      padding: 20px;
+      text-align: center;
     }
-    #error {
-      color: #ffb7bd;
-      overflow-wrap: anywhere;
-    }
-    #pending {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      overflow: auto;
-      max-height: 105px;
-      padding: 0 14px;
-    }
-    #pending button {
-      color: var(--focus);
-      margin-bottom: 9px;
-      max-width: 100%;
-      overflow: hidden;
-    }
-    @media (max-width: 850px) {
-      .file span:nth-child(2) {
+    @container (max-width:650px) {
+      .file {
+        grid-template-columns: minmax(0, 1fr) 25% 15% 30px;
+      }
+      .file .type,
+      .thead [data-sort="type"] {
         display: none;
       }
-      .file {
-        grid-template-columns: minmax(0, 1fr) 25%;
-        padding: 0 14px;
+      .path {
+        padding: 12px 10px;
+      }
+      .search {
+        width: 145px;
+      }
+      .file b {
+        font-size: 13px;
+      }
+      #files .file,
+      .thead {
+        padding-left: 14px;
+        padding-right: 10px;
       }
       .title {
-        padding: 0 12px;
-      }
-      .path {
-        padding: 9px;
-      }
-      .path input {
-        max-width: 120px;
-      }
-      .row {
-        gap: 5px;
+        padding: 0 14px;
       }
     }
-    @media (max-width: 690px) {
-      main {
-        display: flex;
-        flex-direction: column;
-        height: auto;
+    @container (max-width:506px) {
+      .file {
+        grid-template-columns: minmax(0, 1fr) 18% 30px;
       }
-      section {
-        height: 65dvh;
-        min-height: 420px;
+      .file .modified,
+      .thead [data-sort="modified"] {
+        display: none;
       }
-      section:first-child {
-        height: 45dvh;
-        min-height: 355px;
-        border: 0;
-        border-bottom: 1px solid var(--edge);
+      .path {
+        display: grid;
+        grid-template-columns: 30px 30px minmax(0, 1fr) auto;
+        gap: 7px;
+        padding: 8px 12px 13px;
+      }
+      .search {
+        grid-row: 2;
+        grid-column: 1/4;
+        width: 100%;
+        min-height: 38px;
+      }
+      #view {
+        grid-row: 2;
+        grid-column: 4;
+      }
+      #dir {
+        grid-column: 3/5;
+      }
+      .title .actions {
+        gap: 5px;
+      }
+      .title button:not(.ghost) {
+        padding-inline: 9px;
+      }
+      #browser.grid #files {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+      }
+      #files .file {
+        min-height: 51px;
+      }
+    }
+    @container (max-width:350px) {
+      #browser .title h1 svg,
+      #upload svg {
+        display: none;
+      }
+      #browser .title {
+        padding: 0 9px;
+      }
+      .file {
+        gap: 4px;
+      }
+      .openFile {
+        gap: 8px;
+      }
+    }
+    @media (max-width: 980px) {
+      header {
+        gap: 16px;
+        padding: 0 16px;
+      }
+      .server {
+        padding-left: 16px;
+      }
+      #quick span,
+      #quick kbd {
+        display: none;
+      }
+      #intro {
+        padding-inline: 16px;
+      }
+    }
+    @media (max-width: 760px) {
+      body {
+        background: linear-gradient(152deg, #1e1b18, #101114 26%);
       }
       header {
-        padding: 0 11px;
+        height: 59px;
+        gap: 10px;
+        padding: 0 14px;
       }
+      .brand {
+        font-size: 19px;
+        gap: 6px;
+      }
+      .brand svg {
+        width: 24px;
+      }
+      .server {
+        border: none;
+        padding: 0;
+        gap: 5px;
+      }
+      #kind {
+        font-size: 10px;
+      }
+      #status {
+        max-width: 23vw;
+      }
+      header .actions {
+        gap: 6px;
+      }
+      #connect {
+        padding: 6px 10px;
+        font-size: 12px;
+        height: 34px;
+      }
+      #quick {
+        padding: 4px;
+      }
+      #tabs:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        margin: 0 10px 9px;
+        padding: 3px;
+        border-radius: 11px;
+        background: #ffffff08;
+        border: 1px solid var(--line);
+      }
+      #tabs button {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        border: none;
+        background: none;
+        box-shadow: none;
+        color: var(--dim);
+        min-height: 32px;
+        border-radius: 8px;
+      }
+      #tabs button[aria-pressed="true"] {
+        background: #ffffff10;
+        color: var(--gold);
+        box-shadow: 0 1px 5px #0003;
+      }
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        margin: 0 9px max(9px, env(safe-area-inset-bottom));
+      }
+      main section {
+        border-radius: 15px;
+      }
+      #assistant .title {
+        padding: 0 11px 0 16px;
+      }
+      #split,
+      main.browse #assistant,
+      main:not(.browse) #browser {
+        display: none;
+      }
+      .title {
+        height: 54px;
+      }
+      #compose {
+        margin: 10px;
+      }
+      #messages {
+        padding: 15px;
+      }
+      #prompt {
+        font-size: 16px;
+        height: 50px;
+      }
+      #intro {
+        padding: 8px 17px 18px;
+      }
+      #art {
+        height: clamp(95px, 16vh, 137px);
+      }
+      #blurb {
+        font-size: 22px;
+        margin-top: 7px;
+      }
+      #ideas {
+        margin-top: 20px;
+        gap: 7px;
+      }
+      #ideas button {
+        min-height: 43px;
+      }
+      #files .file .more {
+        min-width: 32px;
+        min-height: 34px;
+      }
+      #files .file b {
+        font-size: 14px;
+      }
+      #form {
+        padding: 16px;
+      }
+      .modalTitle {
+        padding: 12px 15px;
+      }
+      #form button {
+        white-space: normal;
+        min-height: 38px;
+      }
+      #form :is(input:not([type="checkbox"]), select),
+      .search input {
+        font-size: 16px;
+      }
+      .editButtons button {
+        flex: auto;
+        padding-inline: 8px;
+        font-size: 12px;
+      }
+      #editor {
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .gutter {
+        line-height: 24px;
+        padding-inline: 7px;
+        min-width: 32px;
+      }
+      #editMeta {
+        font-size: 11px;
+        gap: 6px;
+      }
+      #notice {
+        bottom: 15px;
+      }
+    }
+    @media (max-width: 540px) {
       #status {
         display: none;
       }
-      .title {
-        height: 48px;
+      .brand {
+        flex: none;
       }
-      .title button {
-        padding: 5px 7px;
+      #model,
+      #clear,
+      #history {
+        min-width: 35px;
+        min-height: 36px;
       }
-      #chat {
-        padding: 12px;
+      #foot {
+        padding: 0 15px;
+      }
+      .hint {
+        padding-inline: 10px;
+      }
+      #kind {
+        max-width: 17vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    @media (max-width: 365px) {
+      #connect svg,
+      #permission svg {
+        display: none;
+      }
+      header {
+        gap: 6px;
+        padding: 0 10px;
+      }
+      header .actions {
+        gap: 3px;
+      }
+      #compose {
+        padding: 9px;
+      }
+      #form .spread button {
+        flex: 1;
+      }
+    }
+    @media (max-height: 700px) {
+      #art {
+        height: 88px;
+      }
+      #intro {
+        padding-block: 8px;
+      }
+      #ideas {
+        margin-top: 14px;
+        gap: 6px;
+      }
+      #blurb {
+        margin-top: 2px;
+      }
+      #ideas .hint {
+        min-height: 36px;
+        padding-block: 6px;
+      }
+      #context {
+        margin-top: 6px;
       }
       #prompt {
-        height: 48px;
+        height: 40px;
       }
-      #notice {
-        width: 90%;
+      #compose {
+        margin-block: 9px;
       }
-    }
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
+      #messages {
+        padding-block: 12px;
       }
     }
-    @keyframes reveal {
-      from {
-        opacity: 0;
-        transform: translateY(5px) scale(0.99);
+    @media (max-height: 535px) {
+      #art {
+        display: none;
       }
-    }
-    @keyframes shade {
-      from {
-        background: transparent;
+      #context {
+        font-size: 12px;
       }
-    }
-    @keyframes rotate {
-      to {
-        transform: rotate(360deg);
+      #intro {
+        margin: 0;
       }
-    }
-    @keyframes pulse {
-      50% {
-        opacity: 0.25;
+      #compose {
+        padding: 6px;
       }
-    }
-    #log:not(:empty)::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      margin-right: 7px;
-      background: currentColor;
-      border-radius: 50%;
-      vertical-align: 2px;
+      #prompt {
+        height: 28px;
+        max-height: 60px;
+      }
     }
     @media (prefers-reduced-motion: no-preference) {
       button,
-      input,
-      select,
-      #compose {
+      .file,
+      .tag,
+      .search,
+      #compose,
+      #split:before,
+      .editArea {
         transition:
-          background-color 120ms,
-          color 120ms,
-          border-color 120ms,
-          opacity 120ms,
-          transform 100ms;
+          background-color 0.15s,
+          border-color 0.18s,
+          box-shadow 0.16s,
+          color 0.15s,
+          transform 0.15s var(--ease);
       }
-      button:not(.file):enabled:active {
+      #view:before {
+        transition: transform 0.21s var(--ease);
+      }
+      button:not(.openFile):enabled:active {
         transform: scale(0.97);
       }
-      .file svg,
-      .hint svg {
-        transition: transform 140ms ease-out;
+      #send:hover svg {
+        transform: translateY(-2px);
       }
-      .file:hover svg {
-        transform: translateX(2px);
+      .hint svg,
+      .openFile svg,
+      #send svg {
+        transition:
+          transform 0.23s var(--ease),
+          color 0.2s;
       }
-      .hint:hover svg {
-        transform: translate(1px, -1px);
+      .hint:hover svg:last-child {
+        transform: translate(2px, -2px);
       }
-      dialog[open] {
-        animation: reveal 160ms ease-out;
-      }
-      dialog[open]::backdrop {
-        animation: shade 150ms ease-out;
-      }
-      #intro,
-      .msg,
-      #pending button,
-      #notice:not(:empty),
-      #error:not(:empty) {
-        animation: rise 160ms ease-out;
-      }
-      #log:not(:empty)::before {
-        animation: pulse 1.15s ease-in-out infinite;
+      .file.folder .openFile:hover svg {
+        transform: translateY(-2px) rotate(-5deg);
       }
       #refresh.loading svg {
-        animation: rotate 0.75s linear infinite;
+        animation: spin 0.7s linear infinite;
+      }
+      #log:before {
+        animation: breath 0.9s ease-in-out infinite alternate;
+      }
+      .bubble {
+        transform-origin: 193px 50px;
+        animation: pop 0.46s 0.1s var(--ease) backwards;
+      }
+      #art .glint {
+        animation: shine 0.75s 0.2s ease-out backwards;
+      }
+      #art:hover .bubble {
+        transform: translateY(-4px);
+      }
+      .bubble {
+        transition: transform 0.32s var(--ease);
+      }
+      dialog[open] {
+        animation: reveal 0.21s var(--ease);
+      }
+      dialog::backdrop {
+        animation: veil 0.18s ease-out;
+      }
+      #fileMenu {
+        animation: reveal 0.14s var(--ease);
+      }
+      .hint,
+      .msg,
+      .revision,
+      .proposal,
+      #files.enter .file:nth-child(-n + 14) {
+        animation: rise 0.23s var(--ease) backwards;
+        animation-delay: var(--delay, 0s);
+      }
+      #diff .add,
+      #diff .minus {
+        animation: veil 0.22s;
+      }
+      #notice:not(:empty) {
+        animation: veil 0.16s;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes breath {
+        to {
+          opacity: 0.35;
+        }
+      }
+      @keyframes shine {
+        0% {
+          opacity: 0;
+        }
+        60% {
+          opacity: 1;
+        }
+        80% {
+          opacity: 0.45;
+        }
+      }
+      @keyframes veil {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translate(-5px, 8px) scale(0.8);
+        }
+        70% {
+          transform: translateY(-2px) scale(1.05);
+        }
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: translateY(9px) scale(0.984);
+        }
       }
     }
-    :root {
-      --gold:#ffd178; --focus:#ffce70; --edge:#ffffff15; --muted:#a3a6af;
-    }
-    body {background:#0e0f12; font-family:Inter,"Segoe UI",Arial,sans-serif}
-    header {background:#151619; height:62px; padding:0 24px}
-    .brand {font-size:20px; letter-spacing:-.8px}
-    .brand svg {width:27px;height:27px}
-    .brand path {fill:var(--gold)}
-    button,input,select,textarea {border-radius:8px; border-color:#ffffff21}
-    .primary,#connect {background:var(--gold);color:#20180a;font-weight:600;border-color:transparent}
-    .primary:hover:enabled,#connect:hover:enabled {background:#ffdf9e;color:#19130b}
-    #connect.live {background:transparent;color:#ffc1bc;border-color:#ffb5ad45}
-    #status {gap:9px; font-family:Consolas,monospace}
-    .dot {width:7px;height:7px;box-shadow:0 0 0 4px #68dda318}
-    main {height:calc(100dvh - 62px);grid-template-columns:clamp(355px,32vw,490px) minmax(0,1fr)}
-    section:first-child {background:#141519}
-    .title {height:62px;padding:0 22px;font-size:15px;letter-spacing:-.25px}
-    .title .row {gap:10px}
-    .title .row>svg {width:18px;height:18px;color:#bbbfc8}
-    .tag {border:1px solid #ffffff16;background:#ffffff06;padding:2px 7px;border-radius:6px;letter-spacing:0;font:11px/1.5 monospace}
-    #chat {padding:20px 24px}
-    #intro {margin:auto 0;align-self:center;width:min(100%,360px);padding:10px 0}
-    #art {display:block;width:100%;height:146px;margin-bottom:12px;background:radial-gradient(ellipse,#ffbd4210,transparent 64%)}
-    #blurb {text-align:center;font-size:21px;font-weight:600;color:#f6f5f2;letter-spacing:-.65px;margin:0}
-    #context {text-align:center;line-height:1.55;max-width:275px;margin:6px auto 24px;text-wrap:balance}
-    .hint {width:100%;padding:12px 13px;border:1px solid #ffffff12;background:#ffffff03;border-radius:10px;margin-top:8px}
-    .hint svg {margin-left:auto;order:2;width:15px}
-    .hint:hover:enabled {border-color:#ffce7033;background:#ffd27608}
-    .hint:hover svg,.hint:focus-visible svg {color:var(--gold)}
-    #compose {background:#1e2025;padding:12px;margin:0 18px 18px;border-radius:15px;border-color:#ffffff24;box-shadow:0 8px 24px #0002}
-    #compose:focus-within {border-color:#ffd17a99;box-shadow:0 0 0 3px #ffd17a0b}
-    #compose #send {width:32px;height:32px;border-radius:10px}
-    #provider {color:#ced0d6;min-width:0;padding-inline:5px}
-    #provider span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-    #permission {flex:none;font-size:12px;padding-inline:6px;color:#b9bbc4}
-    #permission[aria-pressed=true] {background:#ffcf7412;color:var(--gold);border-color:#ffcf7455}
-    #permission:disabled {opacity:.55}
-    #prompt {height:60px}
-    #pending button {background:#ffcf7412;border-color:#ffcf742e;justify-content:flex-start;padding:10px 12px;width:100%;white-space:normal;overflow-wrap:anywhere}
-    #pending {padding:0 18px}
-    .user {background:#292c32;border-radius:14px 14px 3px 14px}
-    .answer {line-height:1.65}
-    .note {color:#a5acb9}
-    .path {padding:14px 20px;gap:6px}
-    #dir {display:flex;align-items:center;overflow:auto;gap:3px;scrollbar-width:none;min-width:0;margin:0 3px}
-    #dir button {padding:4px 6px;font-size:13px;font-family:"Segoe UI",Arial,sans-serif}
-    #dir button:last-child {color:white}
-    #dir b {color:#656973;font:16px sans-serif}
-    .search {display:flex;gap:7px;align-items:center;min-width:0;border:1px solid #ffffff17;border-radius:8px;background:#17181b;padding:0 9px;width:clamp(130px,18vw,240px)}
-    .search:focus-within {border-color:var(--focus)}
-    #filter {padding:6px 0;background:none;border:0;outline:0;max-width:none}
-    kbd {border:1px solid #ffffff21;font:11px monospace;border-radius:4px;padding:1px 5px}
-    .file {height:47px;font-size:13px;padding:0 24px;border-color:#ffffff0b}
-    .file span:first-child {gap:13px;font-size:14px}
-    .file svg {width:19px;height:19px}
-    .file span:last-child {font:12px Consolas,monospace}
-    .file:hover:enabled {background:#ffffff09}
-    .thead {height:35px;background:#17181b}
-    .thead button {color:var(--muted);justify-content:flex-start;background:none;padding:0;border:0;font-size:12px;gap:5px}
-    .thead button:last-child {justify-content:flex-end}
-    .thead button.sorted {color:#f3f4f6}
-    .thead button.sorted::after {content:"↑";color:var(--gold)}
-    .thead button.desc::after {content:"↓"}
-    #foot {padding:12px 24px}
-    dialog {border-radius:17px;background:#191b20;box-shadow:0 24px 92px #0009;padding:24px}
-    dialog::backdrop {background:#07080ac2;backdrop-filter:blur(5px)}
-    #diff {padding:12px 0;border:1px solid var(--edge);background:#101115}
-    #diff div {padding:2px 14px;display:grid;grid-template-columns:36px 36px minmax(0,1fr)}
-    #diff i {font-style:normal;color:#9196a1;font-size:12px;user-select:none}
-    #diff .hunk {color:#9bc6fa;background:#789ee512}
-    #diff .add {background:#41c9921a}
-    #diff .minus {background:#fa66791c}
-    #summary {font:13px monospace;display:flex;gap:12px}
-    #tabs {display:none}
-    @media(max-width:850px) {
-      .thead button:nth-child(2){display:none}
-      .file {padding:0 14px}
-      .title,.path {padding-inline:12px}
-      .title .row {gap:5px}
-      .title .row>svg {display:none}
-      .path {gap:0}
-      .search {width:120px}
-      kbd {display:none}
-    }
-    @media(max-height:700px) {#art{height:83px} #context{margin-bottom:10px} .hint{padding:9px}}
-    @media(max-width:690px) {
-      header {height:54px;padding:0 12px}
-      #tabs {display:flex;padding:5px 12px;gap:6px;border-bottom:1px solid var(--edge)}
-      #tabs button {flex:1;background:transparent;border:0;color:var(--muted)}
-      #tabs button[aria-pressed=true] {background:#ffffff0d;color:var(--gold)}
-      main {height:calc(100dvh - 54px - 43px);min-height:320px}
-      main:not(.browse) section:last-child,main.browse section:first-child {display:none}
-      section,section:first-child {height:100%;min-height:0}
-      .title {height:48px}
-      #chat {padding:12px 18px}
-      #art {height:105px}
-      #compose {margin:0 12px 12px}
-      #diff div {padding:2px 6px;grid-template-columns:26px 26px minmax(0,1fr);font-size:12px}
-      dialog {padding:14px}
-      .tag {font-size:10px;padding:1px 4px;max-width:88px;overflow:hidden}
-      .path input {min-width:0}
-    }
-    @media(prefers-reduced-motion:no-preference) {
-      #art .bubble {animation:pop .42s .1s cubic-bezier(.18,.8,.2,1.3) backwards;transform-origin:161px 50px}
-      @keyframes pop {from{opacity:0;transform:translateY(7px) scale(.8)}}
-      #files.enter button:nth-child(-n+12) {animation:rise .19s ease-out backwards;animation-delay:var(--delay)}
-      #diff .add,#diff .minus {animation:rise .2s ease-out}
-      #compose {transition:box-shadow .16s,border-color .16s}
-      @media(max-width:690px){main section{animation:rise .14s ease-out}}
-    }
-
-    .revision {border:1px solid var(--edge);background:#ffffff04;padding:13px;border-radius:11px;margin:12px 0}
-    .revisionPath {display:block;color:#f3f4f6;padding:0;white-space:normal;overflow-wrap:anywhere;text-align:left;font-weight:500;margin:4px 0 10px}
-    .revision .row {flex-wrap:wrap}
-    .revision small {color:#8edab5}
-    .revision button {padding:5px 10px}
-    .revision button:first-child {color:var(--gold)}
-    #history:enabled {color:var(--gold)}
-    #pending .proposal {display:flex;gap:6px;min-width:0;width:100%}
-    #pending .proposal button:last-child {width:auto;flex:none;color:#b9bbc4;background:transparent;border-color:var(--edge)}
-    @media(prefers-reduced-motion:no-preference){.revision {animation:rise .18s ease-out}}
   </style>
   <body>
     <header>
       <div class="brand">
-        <svg viewBox="0 0 32 32">
-          <path fill="#f4f4f5" d="M1 27 13 5h7L8 27Zm11 0 10-18 4 7-6 11Z" />
-          <path fill="#f4f4f5" d="M23 27l5-8 4 8Z" /></svg
+        <svg viewBox="0 0 34 31" fill="currentColor" aria-hidden="true">
+          <path d="M1 27 14 4h7L8 27Zm11 0L23 8l3.6 6.3L19 27Zm11 0 5.5-9.2L34 27Z" /></svg
         >AiFTP
       </div>
-      <div class="row">
+      <div class="server">
         <div id="status" class="row"></div>
-        <button id="connect" data-icon="plug">Connect SFTP</button
-        ><button
-          id="exit"
-          class="ghost"
-          title="End session"
-          data-icon="exit"
-        ></button>
+        <span class="tag" id="kind">Demo</span>
+      </div>
+      <div class="row actions">
+        <button id="quick" class="ghost" title="Quick open" data-icon="search">
+          <span>Quick open</span><kbd id="quickKey">Ctrl K</kbd>
+        </button>
+        <button id="connect" class="primary" data-icon="plug">Connect SFTP</button>
+        <button id="exit" class="ghost" title="End session" data-icon="exit"></button>
       </div>
     </header>
-    <nav id="tabs" aria-label="Workspace"><button id="assistantTab" aria-pressed="true">Assistant</button><button id="filesTab" aria-pressed="false">Files</button></nav>
+    <nav id="tabs" aria-label="Workspace">
+      <button id="assistantTab" aria-pressed="true">Assistant</button>
+      <button id="filesTab" aria-pressed="false">Files</button>
+    </nav>
     <main>
-      <section>
+      <section id="assistant" aria-label="Assistant">
         <div class="title">
-          <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4H20V17H10L4 21Z M8 9H16 M8 12H13"/></svg>Assistant</div>
-          <div class="row">
+          <h1 data-icon="chat">Assistant</h1>
+          <div class="row tools">
             <button
-              id="history" class="ghost" title="Change history" data-icon="history" disabled></button>
-            <button
-              id="model"
+              id="history"
               class="ghost"
-              title="AI settings"
-              data-icon="settings"
-            ></button
-            ><button
-              id="clear"
-              class="ghost"
-              data-icon="clear"
-              title="Clear conversation"
+              title="Change history"
+              data-icon="history"
+              disabled
             ></button>
+            <button id="model" class="ghost" title="AI settings" data-icon="settings"></button>
+            <button id="clear" class="ghost" title="Clear conversation" data-icon="compose"></button>
           </div>
         </div>
         <div id="chat">
           <div id="intro">
-            <svg id="art" viewBox="0 0 280 150" aria-hidden="true">
+            <svg id="art" viewBox="0 0 300 154" fill="none" aria-hidden="true">
               <defs>
-                <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff38"/></pattern>
-                <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-                <mask id="faded"><ellipse cx="140" cy="76" rx="140" ry="76" fill="url(#fade)"/></mask>
-                <linearGradient id="face" x2="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset="1" stop-color="#e99c35"/></linearGradient>
+                <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="2" r=".95" fill="#fee3b2" />
+                </pattern>
+                <radialGradient id="fade">
+                  <stop stop-color="white" />
+                  <stop offset="1" stop-color="white" stop-opacity="0" />
+                </radialGradient>
+                <mask id="faded"><ellipse cx="150" cy="77" rx="150" ry="77" fill="url(#fade)" /></mask>
+                <linearGradient id="back" x2="0.5" y2="1">
+                  <stop stop-color="#ffcf73" />
+                  <stop offset=".45" stop-color="#bf7418" />
+                  <stop offset="1" stop-color="#fda72e" />
+                </linearGradient>
+                <linearGradient id="front" x1=".3" y1="0" x2=".64" y2="1">
+                  <stop stop-color="#ffe8a6" />
+                  <stop offset=".44" stop-color="#ffca64" />
+                  <stop offset="1" stop-color="#f29a29" />
+                </linearGradient>
+                <linearGradient id="terminal" x2=".45" y2="1">
+                  <stop stop-color="#4b4b4e" />
+                  <stop offset="1" stop-color="#1b1b20" />
+                </linearGradient>
+                <linearGradient id="lip" x1=".1" x2=".75" y2="1">
+                  <stop stop-color="white" />
+                  <stop offset="1" stop-color="#ffce72" />
+                </linearGradient>
               </defs>
-              <path d="M0 0H280V150H0Z" mask="url(#faded)" fill="url(#dots)"/>
-              <g transform="rotate(-7 135 80)">
-                <path d="M85 105V50Q85 42 94 42H115L126 53H173Q181 53 181 62V105Z" fill="#bb7827" stroke="#f1ae4c"/>
-                <rect x="94" y="52" width="77" height="49" rx="6" fill="#ffe5ae"/>
-                <path d="M86 108L80 67H120L127 61H180Q186 61 187 68L192 104Q193 113 184 113H94Q87 113 86 108Z" fill="url(#face)" stroke="#ffdb8d"/>
-                <path d="M96 80L104 86L98 92M110 92H121" fill="none" stroke="#79430a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M0 0H300V154H0Z" mask="url(#faded)" fill="url(#dots)" opacity=".34" />
+              <ellipse cx="148" cy="132" rx="78" ry="14" fill="url(#fade)" opacity=".07" />
+              <g transform="rotate(-9 144 80)">
+                <path
+                  d="M87 52Q87 44 95 44H122Q125 44 129 48L136 54H185Q194 54 194 63V112Q194 121 184 121H96Q87 121 87 111Z"
+                  fill="url(#back)"
+                  stroke="#ffce68"
+                />
+                <rect x="98" y="58" width="86" height="49" rx="5" fill="#ffd584" />
+                <rect x="94" y="62" width="91" height="46" rx="5" fill="#fff6d2" />
+                <path
+                  d="M84 79Q83 71 91 71H133Q138 71 141 68L145 65Q148 63 152 63H190Q197 63 198 71L201 110Q202 121 192 121H99Q90 121 89 112Z"
+                  fill="url(#front)"
+                  stroke="url(#lip)"
+                  stroke-width="1.5"
+                />
+                <path d="M92 74H135L149 66H193" stroke="white" opacity=".42" stroke-linecap="round" />
+                <path
+                  d="M106 87L114 94L106 101M119 102H130"
+                  stroke="#794710"
+                  stroke-width="3.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </g>
               <g class="bubble">
-                <path d="M155 26H194Q202 26 202 34V51Q202 59 194 59H168L157 68V59Q147 59 147 51V34Q147 26 155 26Z" fill="#272b32" stroke="#676c77"/>
-                <circle cx="164" cy="43" r="2" fill="#fff"/><circle cx="174" cy="43" r="2" fill="#fff"/><circle cx="184" cy="43" r="2" fill="#fff"/>
+                <g transform="rotate(8 192 53)">
+                  <rect
+                    x="164"
+                    y="27"
+                    width="56"
+                    height="46"
+                    rx="12"
+                    fill="url(#terminal)"
+                    stroke="#7e7870"
+                  />
+                  <path
+                    d="M182 50h.1M192 50h.1M202 50h.1"
+                    stroke="#fff5df"
+                    stroke-width="4.8"
+                    stroke-linecap="round"
+                  />
+                </g>
               </g>
+              <path
+                class="glint"
+                fill="#ffcc72"
+                d="M69 62q0 8-8 8 8 0 8 8 0-8 8-8-8 0-8-8M227 88q0 6-6 6 6 0 6 6 0-6 6-6-6 0-6-6"
+              />
             </svg>
-<p id="blurb"></p><p id="context"></p>
+            <h2 id="blurb"></h2>
+            <p id="context"></p>
             <div id="ideas"></div>
           </div>
-          <div id="messages"></div>
+          <div id="messages" role="log" aria-label="Conversation"></div>
         </div>
-        <div id="log"></div>
-        <div id="pending"></div>
+        <div id="log" role="status"></div>
+        <div id="pending" aria-label="Pending proposals"></div>
         <div id="compose">
           <textarea
             id="prompt"
             maxlength="4000"
             placeholder="Ask about your files…"
             aria-label="Message"
+            rows="2"
           ></textarea>
-          <div class="spread">
+          <div class="row">
             <button class="ghost" id="provider">Demo</button>
-            <button class="ghost" id="permission" aria-pressed="false" title="Change assistant permissions">Ask first</button
-            ><button
-              class="primary"
-              data-icon="arrow"
-              title="Send"
-              id="send"
-            ></button>
+            <button
+              class="ghost"
+              id="permission"
+              aria-pressed="false"
+              title="Change assistant permissions"
+            >
+              Ask first
+            </button>
+            <button class="primary" data-icon="arrow" title="Send" id="send"></button>
           </div>
         </div>
       </section>
-      <section>
+      <div
+        id="split"
+        role="separator"
+        aria-label="Assistant width"
+        aria-orientation="vertical"
+        tabindex="0"
+        title="Drag to resize · Double-click to reset"
+      ></div>
+      <section id="browser" aria-label="File browser">
         <div class="title">
-          <div class="row">
-            Files
-            <span class="tag" id="kind">Demo</span>
-          </div>
-          <div class="row">
-            <button
-              title="Refresh"
-              id="refresh"
-              class="ghost"
-              data-icon="refresh"
-            ></button
-            ><button id="upload" data-icon="upload">Upload</button
-            ><button id="new" data-icon="plus">New file</button>
+          <h1 data-icon="directory">Files</h1>
+          <div class="row actions">
+            <button title="Refresh" id="refresh" class="ghost" data-icon="refresh"></button>
+            <button id="upload" data-icon="upload">Upload</button>
+            <button id="new" data-icon="plus">New file</button>
           </div>
         </div>
         <div class="path">
-          <button class="ghost" id="home" data-icon="home" title="Root"></button
-          ><button class="ghost" id="up" data-icon="up" title="Parent"></button
-          ><span id="dir"></span
-          ><label class="search"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="6.8"/><path d="M15 15L21 21"/></svg><input
-            id="filter"
-            placeholder="Filter files…"
-            aria-label="Filter files"
-          /><kbd>/</kbd></label>
+          <button class="ghost" id="up" data-icon="up" title="Parent"></button>
+          <button class="ghost" id="home" data-icon="home" title="Root"></button>
+          <span id="dir"></span>
+          <label class="search" data-icon="search"
+            ><input
+              id="filter"
+              placeholder="Filter files…"
+              aria-label="Filter files"
+              autocomplete="off"
+            /><kbd>/</kbd></label
+          >
+          <div id="view" aria-label="File view" role="group">
+            <button
+              id="list"
+              class="ghost"
+              title="List view"
+              data-icon="list"
+              aria-pressed="true"
+            ></button>
+            <button
+              id="grid"
+              class="ghost"
+              title="Grid view"
+              data-icon="grid"
+              aria-pressed="false"
+            ></button>
+          </div>
         </div>
         <div class="file thead">
-          <button data-sort="name" class="sorted">Name</button><button data-sort="type">Type</button><button data-sort="size">Size</button>
+          <button data-sort="name" class="sorted" aria-label="Name, ascending">Name</button>
+          <button data-sort="type">Type</button>
+          <button data-sort="modified">Modified</button>
+          <button data-sort="size">Size</button>
         </div>
         <div id="files"></div>
         <div class="spread" id="foot">
-          <small id="count"></small><small>UTF-8 editor</small>
+          <span id="count"></span><span id="encoding" data-icon="code">UTF-8</span>
         </div>
+        <div id="drop" hidden><span data-icon="upload">Drop one text file to review</span></div>
       </section>
     </main>
     <input hidden id="picker" type="file" />
-    <dialog id="dialog">
-      <div class="spread">
+    <div id="fileMenu" hidden role="group" aria-label="File actions"></div>
+    <dialog id="dialog" aria-labelledby="heading">
+      <div class="spread modalTitle">
         <h2 id="heading"></h2>
-        <button
-          class="ghost"
-          id="close"
-          title="Close"
-          data-icon="close"
-        ></button>
+        <button class="ghost" id="close" title="Close" data-icon="close"></button>
       </div>
       <div id="form"></div>
       <p id="error" role="alert"></p>
@@ -831,12 +1944,25 @@
     <script>
       const $ = (id) => document.getElementById(id);
       const shapes = {
-        history:"M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2",
-        undo:"M9 5l-6 6 6 6M4 11h10q7 0 7 8",
-        redo:"M15 5l6 6-6 6M20 11H10q-7 0-7 8",
+        chat: "M4 4.5h16q1 0 1 1V16q0 1-1 1h-9l-6 4v-4H4q-1 0-1-1V5.5q0-1 1-1zM7 9h10M7 13h6",
+        compose:
+          "M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M17 3l4 4-10 10-5 1 1-5zM15 5l4 4",
+        directory: "M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 18l2-7h17l-2 8q0 1-2 1H5q-2 0-2-2",
+        search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15.5 15.5L21 21",
+        grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+        list: "M4 5h.5m4 0H20M4 12h.5m4 0H20M4 19h.5m4 0H20",
+        more: "M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M19 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2",
+        copy: "M8 8h13v13H8zM15 5V3H3v12h2",
+        code: "M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18",
+        download: "M12 3v12M6 9l6 6 6-6M3 16v5h18v-5",
+        text: "M4 7V4h16v3M12 4v16M8 20h8",
+        box: "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+        down: "M6 9l6 6 6-6",
+        history: "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2",
+        undo: "M9 5l-6 6 6 6M4 11h10q7 0 7 8",
+        redo: "M15 5l6 6-6 6M20 11H10q-7 0-7 8",
         clear: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
-        spark:
-          "M10 3Q10 12 1 12Q10 12 10 21Q10 12 19 12Q10 12 10 3M19 2v6m-3-3h6",
+        spark: "M10 3Q10 12 1 12Q10 12 10 21Q10 12 19 12Q10 12 10 3M19 2v6m-3-3h6",
         server: "M3 4H21V10H3ZM3 14H21V20H3ZM6 7h1m-1 10h1",
         folder: "M2 5Q2 4 4 4H10L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z",
         file: "M5 3H14L19 8V21H5ZM14 3V9H19M9 13H15M9 17H14",
@@ -852,23 +1978,21 @@
         shield: "M12 2 3 6V12Q4 19 12 22Q20 19 21 12V6ZM8 12l3 3 5-6",
         close: "M5 5l14 14M19 5 5 19",
         go: "M6 18 18 6M6 6h12v12",
-        users:
-          "M9 3a4 4 0 1 0 .1 0M2 21V19Q2 14 9 14T16 19V21M16 4q6 3 0 6M18 14q4 1 4 6",
+        users: "M9 3a4 4 0 1 0 .1 0M2 21V19Q2 14 9 14T16 19V21M16 4q6 3 0 6M18 14q4 1 4 6",
       };
       function icon(k) {
         return (
-          '<svg viewBox="0 0 24 24" fill="' +
-          (k === "folder" ? "#92b7ed" : "none") +
-          '" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' +
           shapes[k] +
           '"/></svg>'
         );
       }
       document
         .querySelectorAll("[data-icon]")
-        .forEach((x) =>
-          x.insertAdjacentHTML("afterbegin", icon(x.dataset.icon)),
-        );
+        .forEach((x) => x.insertAdjacentHTML("afterbegin", icon(x.dataset.icon)));
+      document.querySelectorAll("button[title]").forEach((b) => {
+        if (!b.textContent.trim()) b.setAttribute("aria-label", b.title);
+      });
       const token = location.hash.slice(1) || sessionStorage.getItem("session");
       if (token) {
         sessionStorage.setItem("session", token);
@@ -898,7 +2022,7 @@
         working = true;
         $("error").textContent = "";
         $("send").disabled = true;
-        document.body.style.cursor = "progress";
+        document.body.setAttribute("aria-busy", "true");
         try {
           await fn();
         } catch (e) {
@@ -908,7 +2032,7 @@
         } finally {
           working = false;
           $("send").disabled = false;
-          document.body.style.cursor = "";
+          document.body.removeAttribute("aria-busy");
         }
       }
       const bind = (id, fn) => ($(id).onclick = () => job(fn));
@@ -930,6 +2054,7 @@
         );
       }
       function modal(title, html, wide = false) {
+        hideMenu();
         $("heading").textContent = title;
         $("form").innerHTML = html;
         $("error").textContent = "";
@@ -942,9 +2067,13 @@
         $("form").replaceChildren();
       }
       function allowClose() {
-        const editor=$("editor"), name=$("filename");
-        return !editor || (editor.value===editor.defaultValue && (!name||name.value===name.defaultValue))
-          || confirm("Discard your unsaved edits?");
+        const editor = $("editor"),
+          name = $("filename");
+        return (
+          !editor ||
+          (editor.value === editor.defaultValue && (!name || name.value === name.defaultValue)) ||
+          confirm("Discard your unsaved edits?")
+        );
       }
       $("close").onclick = () => {
         if (!working && allowClose()) closeModal();
@@ -955,174 +2084,568 @@
       };
       const join = (n) => (cwd ? cwd + "/" + n : n);
       const main = document.querySelector("main");
-      function switchPane(files) {
-        main.classList.toggle("browse",files);
-        $("assistantTab").setAttribute("aria-pressed",!files);
-        $("filesTab").setAttribute("aria-pressed",files);
-      }
-      $("assistantTab").onclick=()=>switchPane(false);
-      $("filesTab").onclick=()=>{switchPane(true);breadcrumbs()};
-      document.addEventListener("keydown",e=>{
-        if($("dialog").open || e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey)return;
-        if(e.key==="/"){e.preventDefault();switchPane(true);$("filter").focus()}
-      });
-      $("filter").onkeydown=e=>{
-        if(state && e.key==="Escape"){$("filter").value="";renderFiles();$("filter").blur()}
+      const small = matchMedia("(max-width:760px)");
+      const preference = (key, value) => {
+        try {
+          if (value === undefined) return localStorage.getItem("aiftp-" + key);
+          localStorage.setItem("aiftp-" + key, value);
+        } catch {
+          /* Layout preferences are optional. */
+        }
       };
-      let sortBy="name", descending=false;
-      const kinds={html:"HTML",css:"CSS",js:"JS",py:"Python",xml:"XML",md:"Markdown",yml:"YAML",yaml:"YAML",properties:"Properties",json:"JSON",txt:"Text",log:"Log",conf:"Config",ts:"TS",ini:"INI",toml:"TOML"};
-      const kindOf=x=>x.dir?"Folder":Object.hasOwn(kinds,x.name.split(".").pop().toLowerCase())?kinds[x.name.split(".").pop().toLowerCase()]:"File";
-      const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
-      function compareFiles(a,b){
-        if(a.dir!==b.dir)return a.dir?-1:1;
-        const delta=sortBy==="size"?a.size-b.size:sortBy==="type"?collator.compare(kindOf(a),kindOf(b)):0;
-        return (descending?-1:1)*(delta||collator.compare(a.name,b.name));
+
+      // Keep space for the file browser even when the window narrows.
+      let ratio = Number(preference("pane")) || 0.334;
+      function resizePanel(width) {
+        const available = main.clientWidth;
+        const min = 324,
+          max = Math.min(available - 390, available * 0.52);
+        const size = Math.round(Math.max(min, Math.min(max, width ?? available * ratio)));
+        main.style.setProperty("--pane", size + "px");
+        $("split").setAttribute("aria-valuemin", min);
+        $("split").setAttribute("aria-valuemax", Math.max(min, Math.round(max)));
+        $("split").setAttribute("aria-valuenow", size);
+        if (width !== undefined) ratio = size / available;
       }
-      const sortButtons=document.querySelectorAll("[data-sort]");
-      sortButtons.forEach(b=>b.onclick=()=>{
-        if(!state)return;
-        descending=sortBy===b.dataset.sort?!descending:b.dataset.sort==="size";
-        sortBy=b.dataset.sort;
-        sortButtons.forEach(x=>{
-          x.classList.toggle("sorted",x===b);
-          x.classList.toggle("desc",x===b&&descending);
-          x.setAttribute("aria-label",x.textContent+(x===b?(descending?", descending":", ascending"):""));
-        });
-        renderFiles();
+      resizePanel();
+      window.addEventListener("resize", () => {
+        resizePanel();
+        hideMenu();
       });
-      function breadcrumbs(){
-        const bar=$("dir");
+      const handle = $("split");
+      handle.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        handle.setPointerCapture(e.pointerId);
+        handle.classList.add("drag");
+        document.body.style.userSelect = "none";
+      };
+      handle.onpointermove = (e) => {
+        if (handle.hasPointerCapture(e.pointerId))
+          resizePanel(e.clientX - main.getBoundingClientRect().left - 7);
+      };
+      handle.onlostpointercapture = () => {
+        handle.classList.remove("drag");
+        document.body.style.userSelect = "";
+        preference("pane", ratio);
+      };
+      handle.ondblclick = () => {
+        ratio = 0.334;
+        resizePanel();
+        preference("pane", ratio);
+      };
+      handle.onkeydown = (e) => {
+        if (e.key === "Enter") return handle.ondblclick();
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        resizePanel($("assistant").offsetWidth + (e.key === "ArrowLeft" ? -20 : 20));
+        preference("pane", ratio);
+      };
+
+      function switchPane(files) {
+        hideMenu();
+        const changed = main.classList.contains("browse") !== files;
+        main.classList.toggle("browse", files);
+        $("assistantTab").setAttribute("aria-pressed", !files);
+        $("filesTab").setAttribute("aria-pressed", files);
+        if (small.matches && changed) slideIn(files ? $("browser") : $("assistant"), files ? 9 : -9);
+        if (files && state) breadcrumbs();
+      }
+      $("assistantTab").onclick = () => switchPane(false);
+      $("filesTab").onclick = () => switchPane(true);
+      document.addEventListener("keydown", (e) => {
+        if ($("dialog").open || !state) return;
+        if (e.key === "Escape" && !$("fileMenu").hidden) {
+          hideMenu(true);
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          job(quickOpen);
+          return;
+        }
+        if (e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          switchPane(true);
+          $("filter").focus();
+        }
+      });
+      $("filter").onkeydown = (e) => {
+        if (!state) return;
+        if (e.key === "Escape") {
+          $("filter").value = "";
+          renderFiles();
+          $("filter").blur();
+        }
+        if (e.key === "ArrowDown") {
+          $("files").querySelector(".openFile")?.focus();
+          e.preventDefault();
+        }
+        if (e.key === "Enter" && $("files").querySelectorAll(".openFile").length === 1)
+          $("files").querySelector(".openFile").click();
+      };
+      let sortBy = "name",
+        descending = false;
+      const kinds = {
+        html: "HTML",
+        css: "CSS",
+        js: "JS",
+        py: "Python",
+        xml: "XML",
+        md: "Markdown",
+        yml: "YAML",
+        yaml: "YAML",
+        properties: "Properties",
+        json: "JSON",
+        txt: "Text",
+        log: "Log",
+        conf: "Config",
+        ts: "TS",
+        ini: "INI",
+        toml: "TOML",
+        csv: "CSV",
+        java: "Java",
+        sh: "Shell",
+        php: "PHP",
+        rs: "Rust",
+        go: "Go",
+        lua: "Lua",
+      };
+      const kindOf = (x) =>
+        x.dir
+          ? "Folder"
+          : Object.hasOwn(kinds, x.name.split(".").pop().toLowerCase())
+            ? kinds[x.name.split(".").pop().toLowerCase()]
+            : "File";
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+      function compareFiles(a, b) {
+        if (a.dir !== b.dir) return a.dir ? -1 : 1;
+        const delta =
+          sortBy === "size"
+            ? a.size - b.size
+            : sortBy === "modified"
+              ? (a.modified || 0) - (b.modified || 0)
+              : sortBy === "type"
+                ? collator.compare(kindOf(a), kindOf(b))
+                : 0;
+        return (descending ? -1 : 1) * (delta || collator.compare(a.name, b.name));
+      }
+      const sortButtons = document.querySelectorAll("[data-sort]");
+      sortButtons.forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (!state) return;
+            const next = b.dataset.sort;
+            descending = sortBy === next ? !descending : ["size", "modified"].includes(next);
+            sortBy = next;
+            sortButtons.forEach((x) => {
+              x.classList.toggle("sorted", x === b);
+              x.classList.toggle("desc", x === b && descending);
+              x.setAttribute(
+                "aria-label",
+                x.textContent + (x === b ? (descending ? ", descending" : ", ascending") : ""),
+              );
+            });
+            renderFiles();
+          }),
+      );
+      function breadcrumbs() {
+        const bar = $("dir");
         bar.replaceChildren();
-        const parts=cwd?cwd.split("/"):[];
-        ["Root",...parts].forEach((part,i)=>{
-          const b=make("button",part,"ghost");
-          if(i)bar.append(make("b","/"));
-          b.onclick=()=>job(()=>refresh(parts.slice(0,i).join("/")));
+        const parts = cwd ? cwd.split("/") : [];
+        ["Root", ...parts].forEach((part, i) => {
+          const b = make("button", part, "ghost");
+          b.title = part;
+          if (i) bar.append(make("b", "/"));
+          b.onclick = () => job(() => refresh(parts.slice(0, i).join("/")));
           bar.append(b);
         });
-        bar.scrollLeft=bar.scrollWidth;
+        bar.scrollLeft = bar.scrollWidth;
       }
-      function renderFiles(enter=false) {
-        const items = state.items
-          .filter((x) =>
-            x.name.toLowerCase().includes($("filter").value.toLowerCase()),
-          )
-          .sort(compareFiles);
-        $("files").classList.toggle("enter",enter===true);
-        $("files").replaceChildren();
-        for (const item of items) {
+      function fileIcon(item) {
+        if (item.dir)
+          return '<svg class="fileIcon" aria-hidden="true" viewBox="0 0 24 24"><path fill="#db8e29" d="M1 6a2 2 0 0 1 2-2h6l3 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"/><path fill="#ffdb8d" d="M1 8h20a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"/><path fill="#fcb74d" d="M1 9h20a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"/></svg>';
+        const type = kindOf(item);
+        const [color, path] = {
+          JSON: [
+            "#bb9efb",
+            "M10 10Q8 10 8 12V13L7 14L8 15V16Q8 18 10 18M14 10Q16 10 16 12V13L17 14L16 15V16Q16 18 14 18",
+          ],
+          YAML: ["#78d9bd", "M8 11l4 4 4-4M12 15v3"],
+          Markdown: ["#82bbff", "M7 17v-6l3 3 3-3v6M16 11v6m-1.6-1.6L16 17l1.6-1.6"],
+          HTML: ["#ffa481", "M10 11l-3 3 3 3M14 11l3 3-3 3"],
+          Properties: ["#adb9cd", "M8 12h8M8 16h8M10 11v2M14 15v2"],
+        }[type] || ["#b0c1db", "M8 12h8M8 16h6"];
+        return (
+          '<svg class="fileIcon" aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55" stroke="' +
+          color +
+          '" fill="none"><path fill="' +
+          color +
+          '" fill-opacity=".09" d="M4.5 4a2 2 0 0 1 2-2H14l5.5 5.5V20a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z"/><path d="M14 2v5.5h5.5M' +
+          path.slice(1) +
+          '"/></svg>'
+        );
+      }
+      function modified(time) {
+        if (!time) return "—";
+        const age = Math.floor((Date.now() / 1000 - time) / 60);
+        if (age >= 0 && age < 60) return age < 1 ? "Just now" : age + " min ago";
+        if (age >= 60 && age < 1440) return Math.floor(age / 60) + " hr ago";
+        return new Date(time * 1000).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+      function openItem(item) {
+        const path = join(item.name);
+        switchPane(true);
+        return item.dir ? refresh(path) : openFile(path);
+      }
+      let menuButton;
+      function hideMenu(restore = false) {
+        $("fileMenu").hidden = true;
+        if (menuButton) {
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.parentNode.classList.remove("chosen");
+          if (restore) menuButton.focus({ preventScroll: true });
+          menuButton = null;
+        }
+      }
+      function showMenu(button, item) {
+        if (menuButton === button) return hideMenu(true);
+        hideMenu();
+        const menu = $("fileMenu"),
+          path = join(item.name);
+        menuButton = button;
+        button.setAttribute("aria-expanded", "true");
+        button.parentNode.classList.add("chosen");
+        menu.replaceChildren();
+        const action = (title, shape, fn) => {
+          const el = make("button", title);
+          el.insertAdjacentHTML("afterbegin", icon(shape));
+          el.onclick = () => {
+            hideMenu(true);
+            job(fn);
+          };
+          menu.append(el);
+        };
+        action(item.dir ? "Open folder" : "Edit file", item.dir ? "directory" : "compose", () =>
+          openItem(item),
+        );
+        if (!item.dir)
+          action("Download", "download", async () =>
+            download(item.name, (await api("read", { path })).data),
+          );
+        action("Copy path", "copy", async () => {
+          await navigator.clipboard.writeText("/" + path);
+          notice("Path copied");
+        });
+        menu.hidden = false;
+        const rect = button.getBoundingClientRect();
+        menu.style.left =
+          Math.max(8, Math.min(rect.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+        menu.style.top =
+          Math.max(
+            6,
+            rect.bottom + menu.offsetHeight + 12 < innerHeight
+              ? rect.bottom + 5
+              : rect.top - menu.offsetHeight - 5,
+          ) + "px";
+        menu.firstChild.focus({ preventScroll: true });
+      }
+      document.addEventListener("pointerdown", (e) => {
+        if (!$("fileMenu").contains(e.target) && !menuButton?.contains(e.target)) hideMenu();
+      });
+      $("fileMenu").addEventListener("focusout", (e) => {
+        if (
+          e.relatedTarget &&
+          !$("fileMenu").contains(e.relatedTarget) &&
+          e.relatedTarget !== menuButton
+        )
+          hideMenu();
+      });
+      $("files").addEventListener("scroll", () => hideMenu());
+      function renderFiles(enter = false) {
+        hideMenu();
+        const query = $("filter").value.toLowerCase();
+        const items = state.items.filter((x) => x.name.toLowerCase().includes(query)).sort(compareFiles);
+        $("files").classList.toggle("enter", enter === true);
+        const pending = new Set(state.pending.map((x) => x.path));
+        const rows = document.createDocumentFragment();
+        for (const [i, item] of items.entries()) {
           const { name, dir, size } = item;
-          const ext = name.split(".").pop().toLowerCase();
-          const kind = kindOf(item);
-          const row = make("button", "", "file"),
-            cell = make("span");
-          cell.innerHTML = icon(dir ? "folder" : "file");
-          const color=dir?"#efb952":({json:"#b29afa",yaml:"#77c8af",yml:"#77c8af",md:"#88baff",properties:"#97abbf",html:"#fb9a72",css:"#9cb9ff"})[ext]||"#a1a5ad";
-          cell.firstChild.style.color=color;
-          if(dir)cell.firstChild.setAttribute("fill",color);
-          row.style.setProperty("--delay",Math.min($("files").childElementCount,11)*14+"ms");
-          row.title=name;
+          const row = make("div", "", "file" + (dir ? " folder" : ""));
+          const cell = make("button", "", "openFile");
+          cell.innerHTML = fileIcon(item);
           cell.append(make("b", name));
+          cell.title = name;
+          cell.onclick = () => job(() => openItem(item));
+          row.style.setProperty("--delay", Math.min(i, 13) * 12 + "ms");
+          row.classList.toggle("touched", recentPath === join(name));
+          row.classList.toggle("pending", pending.has(join(name)));
+          const time = make("span", modified(item.modified), "modified");
+          if (item.modified) time.title = new Date(item.modified * 1000).toLocaleString();
+          const more = make("button", "", "ghost more");
+          more.innerHTML = icon("more");
+          more.title = "Actions for " + name;
+          more.setAttribute("aria-expanded", "false");
+          more.setAttribute("aria-label", more.title);
+          more.onclick = () => showMenu(more, item);
+          row.oncontextmenu = (e) => {
+            e.preventDefault();
+            showMenu(more, item);
+          };
           row.append(
             cell,
-            make("span", kind),
+            make("span", kindOf(item), "type"),
+            time,
             make(
               "span",
               dir
                 ? "—"
                 : size < 1024
                   ? size + " B"
-                  : (size / 1024).toFixed(1) + " KB",
+                  : size < 1048576
+                    ? (size / 1024).toFixed(1) + " KB"
+                    : (size / 1048576).toFixed(1) + " MB",
+              "bytes",
             ),
+            more,
           );
-          row.onclick = () =>
-            job(() => (dir ? refresh(join(name)) : openFile(join(name))));
-          $("files").append(row);
+          rows.append(row);
         }
-        if (!items.length)
-          $("files").append(
-            make(
-              "p",
-              $("filter").value
-                ? "No matching files."
-                : "This folder is empty.",
-              "path",
+        if (!items.length) {
+          const blank = make("div", "", "empty");
+          blank.innerHTML = icon(query ? "search" : "directory");
+          blank.append(make("span", query ? "No matching files" : "This folder is empty"));
+          if (query) {
+            const reset = make("button", "Clear filter");
+            reset.onclick = () => {
+              $("filter").value = "";
+              renderFiles();
+              $("filter").focus();
+            };
+            blank.append(reset);
+          }
+          rows.append(blank);
+        }
+        $("files").replaceChildren(rows);
+        const count = items.length;
+        const dirs = items.filter((x) => x.dir).length;
+        const plural = (n, k) => n + " " + k + (n === 1 ? "" : "s");
+        $("count").textContent = query
+          ? count + " of " + plural(state.items.length, "item")
+          : [dirs && plural(dirs, "folder"), count - dirs && plural(count - dirs, "file")]
+              .filter(Boolean)
+              .join("  ·  ") || "0 items";
+      }
+      function viewMode(grid) {
+        const changed = $("browser").classList.contains("grid") !== grid;
+        if (state && !changed) return;
+        hideMenu();
+        $("browser").classList.toggle("grid", grid);
+        $("grid").setAttribute("aria-pressed", grid);
+        $("list").setAttribute("aria-pressed", !grid);
+        $("files").scrollTop = 0;
+        preference("view", grid ? "grid" : "list");
+        if (state && !reducedMotion.matches) {
+          // Animate just the first screen of icons. Leave keyboard focus and the rows intact.
+          const icons = $("files").querySelectorAll(".file:nth-child(-n+15) .fileIcon");
+          icons.forEach((icon, i) =>
+            icon.animate(
+              [
+                { opacity: 0.3, scale: grid ? ".75" : "1.22" },
+                { opacity: 1, scale: "1" },
+              ],
+              { duration: 180, delay: i * 9, easing: "ease-out", fill: "backwards" },
             ),
           );
-        $("count").textContent = items.length + (items.length===1?" item":" items");
+        }
       }
-      let recentPath="";
-      function revisionCard(item){
-        const card=make("div","","revision");
-        const actions=make("div","","row");
-        const pending=state.pending.find(x=>x.path===item.path);
-        const pathButton=make("button",item.path,"ghost revisionPath");
-        pathButton.title="Open file";
-        pathButton.onclick=()=>job(()=>openFile(item.path));
-        card.append(make("small",item.undo ? "Applied · "+item.undo.source : "Reverted · "+item.redo.source),
-                    pathButton,actions);
-        for(const direction of ["undo","redo"]){
-          const revision=item[direction];
-          if(!revision)continue;
-          const b=make("button",direction==="undo"?"Undo":"Redo");
-          b.insertAdjacentHTML("afterbegin",icon(direction));
-          b.title=(direction==="undo"?"Revert ":"Reapply ")+revision.source+" changes";
-          b.disabled=!!pending;
-          b.onclick=()=>job(()=>restore(item,direction));
+      $("list").onclick = () => viewMode(false);
+      $("grid").onclick = () => viewMode(true);
+      viewMode(preference("view") === "grid");
+      $("files").onkeydown = (e) => {
+        if (
+          !e.target.matches(".openFile") ||
+          !["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)
+        )
+          return;
+        const buttons = [...$("files").querySelectorAll(".openFile")];
+        const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
+        const cols = $("browser").classList.contains("grid")
+          ? getComputedStyle($("files")).gridTemplateColumns.split(" ").length
+          : 1;
+        if (horizontal && cols === 1) return;
+        e.preventDefault();
+        const delta = (horizontal ? 1 : cols) * (["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 1);
+        buttons[buttons.indexOf(e.target) + delta]?.focus();
+      };
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) $("quickKey").textContent = "⌘ K";
+      bind("quick", quickOpen);
+      function quickOpen() {
+        if (!state) return;
+        hideMenu();
+        modal(
+          "Quick open",
+          '<input type="search" id="finder" aria-label="Quick open" placeholder="Search this folder or run an action…" autocomplete="off"><div id="choices"></div>',
+        );
+        const field = $("finder"),
+          box = $("choices");
+        const entries = state.items
+          .slice()
+          .sort(compareFiles)
+          .map((x) => [x.name, fileIcon(x), kindOf(x), () => openItem(x)]);
+        entries.push(
+          ["AI settings", icon("settings"), "Action", settings],
+          ["New file", icon("plus"), "Action", () => editor("", null, "")],
+          [
+            "Go to root",
+            icon("home"),
+            "Action",
+            () => {
+              switchPane(true);
+              return refresh("");
+            },
+          ],
+          [
+            "Focus assistant",
+            icon("chat"),
+            "Action",
+            () => {
+              switchPane(false);
+              $("prompt").focus();
+            },
+          ],
+        );
+        if (state.history.length)
+          entries.push(["Change history", icon("history"), "Action", showHistory]);
+        let cursor = 0;
+        function select(index) {
+          cursor = index;
+          Array.from(box.children).forEach((b, i) => b.classList.toggle("active", i === cursor));
+          box.children[cursor]?.scrollIntoView({ block: "nearest" });
+        }
+        field.oninput = () => {
+          box.replaceChildren();
+          const filter = field.value.trim().toLowerCase();
+          for (const [name, svg, label, fn] of entries
+            .filter((x) => x[0].toLowerCase().includes(filter))
+            .slice(0, 40)) {
+            const b = make("button", "", "option");
+            b.innerHTML = svg;
+            b.append(make("span", name), make("em", label));
+            b.onclick = () =>
+              job(() => {
+                closeModal();
+                return fn();
+              });
+            box.append(b);
+          }
+          if (box.children.length) select(0);
+          else box.append(make("p", "No results in this folder."));
+        };
+        field.onkeydown = (e) => {
+          if (!box.querySelector("button") || e.isComposing) return;
+          if (e.key === "Enter") box.children[cursor].click();
+          if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            const count = box.children.length;
+            select((cursor + (e.key === "ArrowDown" ? 1 : -1) + count) % count);
+          }
+        };
+        field.oninput();
+        field.focus();
+      }
+      let recentPath = "";
+      function revisionCard(item) {
+        const card = make("div", "", "revision");
+        const actions = make("div", "", "row");
+        const pending = state.pending.find((x) => x.path === item.path);
+        const pathButton = make("button", item.path, "ghost revisionPath");
+        pathButton.title = "Open file";
+        pathButton.onclick = () => job(() => openFile(item.path));
+        card.append(
+          make("small", item.undo ? "Applied · " + item.undo.source : "Reverted · " + item.redo.source),
+          pathButton,
+          actions,
+        );
+        for (const direction of ["undo", "redo"]) {
+          const revision = item[direction];
+          if (!revision) continue;
+          const b = make("button", direction === "undo" ? "Undo" : "Redo");
+          b.insertAdjacentHTML("afterbegin", icon(direction));
+          b.title = (direction === "undo" ? "Revert " : "Reapply ") + revision.source + " changes";
+          b.disabled = !!pending;
+          b.onclick = () => job(() => restore(item, direction));
           actions.append(b);
         }
-        if(pending){
-          const b=make("button","Review pending");
-          b.onclick=()=>job(()=>review(pending.id));
+        if (pending) {
+          const b = make("button", "Review pending");
+          b.onclick = () => job(() => review(pending.id));
           actions.append(b);
         }
         return card;
       }
-      function updateRevisions(){
-        $("history").disabled=!state.history.length;
-        $("messages").querySelectorAll(".revision").forEach(el=>el.remove());
-        const item=state.history.find(x=>x.path===recentPath);
-        if(item){
-          $("intro").hidden=true;
+      function updateRevisions() {
+        $("history").disabled = !state.history.length;
+        $("messages")
+          .querySelectorAll(".revision")
+          .forEach((el) => el.remove());
+        const item = state.history.find((x) => x.path === recentPath);
+        if (item) {
+          $("intro").hidden = true;
           $("messages").append(revisionCard(item));
-          $("chat").scrollTop=$("chat").scrollHeight;
+          $("chat").scrollTop = $("chat").scrollHeight;
         }
       }
-      bind("history",()=>{
-        modal("Change history","<p>Current session · Undo or redo one step per file. Review the diff before writing.</p>");
-        for(const item of state.history)$("form").append(revisionCard(item));
-      });
-      async function restore(item,direction){
-        if(!item?.[direction])throw Error("Refresh the workspace to see the latest changes.");
-        const r=await api(direction,{path:item.path,revision:item[direction].id});
+      function showHistory() {
+        modal(
+          "Change history",
+          "<p>Current session · Undo or redo one step per file. Review the diff before writing.</p>",
+        );
+        for (const item of state.history) $("form").append(revisionCard(item));
+      }
+      bind("history", showHistory);
+      async function restore(item, direction) {
+        if (!item?.[direction]) throw Error("Refresh the workspace to see the latest changes.");
+        const r = await api(direction, { path: item.path, revision: item[direction].id });
         renderPending((await api("pending")).pending);
         await review(r.id);
       }
       function renderPending(pending) {
-        state.pending=pending;
+        state.pending = pending;
+        const paths = new Set(pending.map((x) => x.path));
+        $("files")
+          .querySelectorAll(".file")
+          .forEach((row) =>
+            row.classList.toggle("pending", paths.has(join(row.querySelector("b").textContent))),
+          );
         updateRevisions();
-        $("assistantTab").textContent="Assistant"+(pending.length?" ("+pending.length+")":"");
+        $("assistantTab").textContent =
+          "Assistant" + (pending.length ? " (" + pending.length + ")" : "");
         $("pending").replaceChildren();
-        for(const x of pending) {
-          const b=make("button","Review · "+x.path,"subtle");
-          b.onclick=()=>job(()=>review(x.id));
-          const wrap=make("div","","proposal"), discard=make("button","Discard");
-          discard.onclick=()=>job(async()=>{
-            await api("discard",{id:x.id});
-            await refresh();
-            notice("Proposal discarded. No file was changed.");
-          });
-          wrap.append(b,discard);
+        for (const x of pending) {
+          const b = make("button", "Review · " + x.path, "subtle");
+          b.insertAdjacentHTML("afterbegin", icon("file"));
+          b.onclick = () => job(() => review(x.id));
+          const wrap = make("div", "", "proposal"),
+            discard = make("button", "Discard");
+          discard.onclick = () =>
+            job(async () => {
+              await api("discard", { id: x.id });
+              await refresh();
+              notice("Proposal discarded. No file was changed.");
+            });
+          wrap.append(b, discard);
           $("pending").append(wrap);
         }
       }
       async function refresh(path = cwd) {
         const direction = path === cwd ? 0 : path.length > cwd.length ? 1 : -1;
         let data;
-        const spinner = setTimeout(
-          () => $("refresh").classList.add("loading"),
-          180,
-        );
+        const spinner = setTimeout(() => $("refresh").classList.add("loading"), 180);
         try {
           data = await api("list", { path });
         } finally {
@@ -1132,29 +2655,30 @@
 
         if (cwd !== path) $("filter").value = "";
         cwd = path;
-        const enter=!state||direction!==0;
+        const enter = !state || direction !== 0;
         state = data;
         breadcrumbs();
-        $("connect").classList.toggle("live",!data.demo);
-        $("filesTab").textContent=data.demo?"Files · Demo":"Files · SFTP";
+        $("connect").classList.toggle("live", !data.demo);
+        $("filesTab").textContent = data.demo ? "Files · Demo" : "Files · " + data.name;
         $("dir").title = "/" + cwd;
         $("up").disabled = !cwd;
-        $("status").replaceChildren(
-          make("i", "", "dot"),
-          make("span", data.name),
-        );
+        $("status").replaceChildren(make("i", "", "dot"), make("span", data.name));
+        $("status").title = $("filesTab").title = data.name;
         $("kind").textContent = data.demo ? "Demo" : "SFTP";
-        $("connect").innerHTML =
-          icon("plug") + (data.demo ? "Connect SFTP" : "Disconnect");
+        $("connect").innerHTML = icon("plug") + (data.demo ? "Connect SFTP" : "Disconnect");
         $("provider").replaceChildren(
           make(
             "span",
-            data.provider === "Off" ? "Choose model" : (data.model || data.provider) + (data.effort === "default" ? "" : " · " + data.effort) + "  ▾",
+            data.provider === "Off"
+              ? "Choose model"
+              : (data.model || data.provider) + (data.effort === "default" ? "" : " · " + data.effort),
           ),
         );
-        $("provider").title = [data.provider,data.model,data.effort].filter(Boolean).join(" · ");
+        $("provider").insertAdjacentHTML("afterbegin", icon(data.provider === "Demo" ? "box" : "spark"));
+        $("provider").insertAdjacentHTML("beforeend", icon("down"));
+        $("provider").title = [data.provider, data.model, data.effort].filter(Boolean).join(" · ");
         renderPending(data.pending);
-        if(data.mcp)$("kind").textContent += " · MCP ("+data.shared.length+")";
+        if (data.mcp) $("kind").textContent += " · MCP (" + data.shared.length + ")";
         $("blurb").textContent =
           data.provider === "Demo"
             ? "What should we change?"
@@ -1166,15 +2690,14 @@
         const ideas =
           data.provider === "Demo"
             ? ["Set API workers to 4", "Set website heading to Hello", "Set the limit to 40 players"]
-            : [
-                "Summarize this server folder",
-                "Review the configuration files",
-              ];
-        ideas.forEach((s) => {
+            : ["Summarize this server folder", "Review the configuration files"];
+        ideas.forEach((s, i) => {
           const b = make("button", "", "hint");
-          b.innerHTML = icon("go") + s;
+          b.innerHTML = icon(["settings", "text", "users"][i]) + s + icon("go");
+          b.style.setProperty("--delay", i * 45 + "ms");
           b.onclick = () => {
             $("prompt").value = s;
+            autosize();
             $("prompt").focus();
           };
           $("ideas").append(b);
@@ -1185,15 +2708,25 @@
           slideIn($("files"), direction * 9);
         }
       }
-      $("filter").oninput = ()=>{if(state)renderFiles()};
+      $("filter").oninput = () => {
+        if (state) renderFiles();
+      };
       bind("up", () => refresh(cwd.split("/").slice(0, -1).join("/")));
       bind("home", () => refresh(""));
       bind("refresh", () => refresh());
+      function autosize() {
+        const p = $("prompt");
+        p.style.height = "";
+        if (p.value && p.scrollHeight > p.clientHeight) p.style.height = p.scrollHeight + "px";
+      }
+      $("prompt").oninput = autosize;
       function clearChat() {
-        recentPath="";
+        recentPath = "";
         $("intro").hidden = false;
         $("messages").replaceChildren();
+        $("chat").scrollTop = 0;
         $("prompt").value = "";
+        autosize();
         $("log").textContent = "";
       }
       bind("clear", clearChat);
@@ -1210,12 +2743,19 @@
             '<option>Ollama</option><option>OpenAI</option><option>Claude</option><option>Gemini</option></select></label><div id="options"><label>Model<select id="preset"></select></label><label id="customrow">Custom model ID<input id="modelid" maxlength="120"></label><label>Effort<select id="effort"></select></label><p id="effortInfo"></p><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
         );
         const service = $("service");
-        const preset = $("preset"), model = $("modelid"), effort = $("effort");
-        function updateEffort(){
+        const preset = $("preset"),
+          model = $("modelid"),
+          effort = $("effort");
+        function updateEffort() {
           const levels = state.catalog[service.value]?.[model.value.trim()] || [];
-          effort.replaceChildren(new Option("Provider default","default"));
-          for(const level of levels)
-            effort.add(new Option(level === "xhigh" ? "Extra high" : level[0].toUpperCase()+level.slice(1),level));
+          effort.replaceChildren(new Option("Provider default", "default"));
+          for (const level of levels)
+            effort.add(
+              new Option(
+                level === "xhigh" ? "Extra high" : level[0].toUpperCase() + level.slice(1),
+                level,
+              ),
+            );
           effort.disabled = !levels.length;
           $("effortInfo").textContent = levels.length
             ? "Higher effort may increase response time and cost."
@@ -1229,36 +2769,37 @@
         model.oninput = updateEffort;
         service.value = state.provider;
         service.onchange = () => {
-          const cloud = ["OpenAI","Gemini","Claude"].includes(service.value);
+          const cloud = ["OpenAI", "Gemini", "Claude"].includes(service.value);
           $("key").value = "";
           $("options").hidden = !cloud && service.value !== "Ollama";
           $("keyrow").hidden = !cloud;
           $("agree").checked = false;
           const current = service.value === state.provider;
           const ids = Object.keys(state.catalog[service.value] || {});
-          preset.replaceChildren(...ids.map(id => new Option(id,id)),new Option("Custom model…",""));
+          preset.replaceChildren(
+            ...ids.map((id) => new Option(id, id)),
+            new Option("Custom model…", ""),
+          );
           preset.value = current && ids.includes(state.model) ? state.model : "";
-          if(!current && cloud) preset.value = ids[0];
+          if (!current && cloud) preset.value = ids[0];
           preset.onchange();
-          if(current){
+          if (current) {
             model.value = state.model;
             updateEffort();
             effort.value = state.effort;
           }
           $("key").placeholder = current && cloud ? "Leave blank to keep current key" : "";
-          $("modelid").placeholder = cloud
-            ? service.value + " model ID"
-            : "Installed Ollama model";
+          $("modelid").placeholder = cloud ? service.value + " model ID" : "Installed Ollama model";
           $("access").textContent =
             (cloud
-              ? service.value + " receives prompts, file names and text the agent reads. API charges may apply."
+              ? service.value +
+                " receives prompts, file names and text the agent reads. API charges may apply."
               : "Requests go to Ollama on this PC. Choose a local model for offline use.") +
             " Use a dedicated folder without secrets or private data. Saving resets permissions to Ask first.";
         };
         service.onchange();
         bind("save", async () => {
-          if (!$("options").hidden && !$("agree").checked)
-            throw Error("Confirm folder access first.");
+          if (!$("options").hidden && !$("agree").checked) throw Error("Confirm folder access first.");
           await api("settings", {
             provider: service.value,
             model: $("modelid").value,
@@ -1304,27 +2845,34 @@
       });
       // Tab-local, scoped to the current connection and model.
       let autoScope = null;
-      function renderPermission(){
-        if(autoScope !== state.scope) autoScope = null;
+      function renderPermission() {
+        if (autoScope !== state.scope) autoScope = null;
         const enabled = !!autoScope;
         $("permission").textContent = enabled ? "Full permission" : "Ask first";
+        $("permission").insertAdjacentHTML("afterbegin", icon("shield"));
         $("permission").setAttribute("aria-pressed", String(enabled));
         $("permission").disabled = state.provider === "Off";
         $("context").textContent = enabled
           ? "Assistant edits are saved automatically. Use Undo to revert."
-          : state.provider === "Demo" ? "Try a request on the sample server. Review the diff before you apply it."
-          : state.provider === "Off" ? "Connect a provider to ask about your files." : "Changes wait for your approval.";
+          : state.provider === "Demo"
+            ? "Try a request on the demo server. You’ll review each change before it’s applied."
+            : state.provider === "Off"
+              ? "Connect a provider to ask about your files."
+              : "Changes wait for your approval.";
       }
       bind("permission", () => {
-        if(autoScope){
+        if (autoScope) {
           autoScope = null;
           renderPermission();
           return;
         }
-        modal("Assistant permissions", `<p><b>Ask first</b> lets you review each edit before saving.</p>
+        modal(
+          "Assistant permissions",
+          `<p><b>Ask first</b> lets you review each edit before saving.</p>
           <p><b>Full permission</b> saves assistant edits to existing text files immediately, up to eight files per request. Mistakes can affect live services. Use only in trusted folders.</p>
           <p>Backups and Undo stay available. Manual edits and MCP requests still require review. Reloading, reconnecting or saving model settings resets this mode.</p>
-          <div class="spread"><button id="keepReview">Ask first</button><button id="enableAuto" class="primary">Full permission</button></div>`);
+          <div class="spread"><button id="keepReview">Ask first</button><button id="enableAuto" class="primary">Full permission</button></div>`,
+        );
         bind("keepReview", closeModal);
         bind("enableAuto", () => {
           autoScope = state.scope;
@@ -1339,32 +2887,42 @@
         if (state.pending.length) throw Error("Review pending changes first.");
         msg(prompt, "user");
         $("prompt").value = "";
+        autosize();
         $("log").textContent = "Inspecting workspace…";
+        $("prompt").readOnly = true;
         let active = true;
         const interval = setInterval(async () => {
           try {
             const d = await api("trace");
-            if (active && d.trace.length)
-              $("log").textContent = d.trace.join("  ·  ");
+            if (active && d.trace.length) $("log").textContent = d.trace.join("  ·  ");
           } catch {}
         }, 600);
         try {
           const automatic = !!autoScope && autoScope === state.scope;
-          const result = await api("ask", { prompt, scope:state.scope });
+          const result = await api("ask", { prompt, scope: state.scope });
           msg((await api("trace")).trace.join("\n"), "note");
-          if(!(automatic && state.provider === "Demo" && result.changes.length))
+          if (!(automatic && state.provider === "Demo" && result.changes.length))
             msg(result.reply, "answer");
-          if(automatic){
+          if (automatic) {
             // Only apply IDs returned by this prompt, never unrelated pending edits.
-            for(const change of result.changes){
+            for (const change of result.changes) {
               try {
-                const saved = await api("apply", {id:change.id});
+                const saved = await api("apply", { id: change.id });
                 recentPath = change.path;
-                msg("Auto-applied · " + change.path + (saved.backup ? "\nBackup · " + saved.backup : ""), "note");
-              } catch(error){
+                msg(
+                  "Auto-applied · " + change.path + (saved.backup ? "\nBackup · " + saved.backup : ""),
+                  "note",
+                );
+              } catch (error) {
                 autoScope = null;
                 renderPermission();
-                msg("Stopped at " + change.path + ". Check the file and review remaining edits. " + error.message, "answer");
+                msg(
+                  "Stopped at " +
+                    change.path +
+                    ". Check the file and review remaining edits. " +
+                    error.message,
+                  "answer",
+                );
                 break;
               }
             }
@@ -1379,6 +2937,7 @@
         } finally {
           active = false;
           clearInterval(interval);
+          $("prompt").readOnly = false;
           $("log").textContent = "";
         }
       }
@@ -1389,6 +2948,13 @@
           job(ask);
         }
       };
+      function download(path, data) {
+        const a = make("a");
+        a.download = path.split("/").pop() || "file.txt";
+        a.href = URL.createObjectURL(new Blob([data], { type: "text/plain;charset=utf-8" }));
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
       async function openFile(path) {
         const r = await api("read", { path });
         editor(path, r.data, r.data, r.undo);
@@ -1399,58 +2965,88 @@
           (before === null
             ? '<label>File name<input id="filename" placeholder="config.yml"></label>'
             : "") +
-            '<textarea id="editor" aria-label="File content" spellcheck="false"></textarea><div class="spread"><button id="download">Download</button>' +
+            '<div class="editArea"><pre class="gutter" id="numbers" aria-hidden="true"></pre><textarea id="editor" wrap="off" aria-label="File content" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>' +
+            '<div id="editMeta"><span id="cursor"></span><span id="dirty"></span></div>' +
+            '<div class="editButtons"><button id="download">' +
+            icon("download") +
+            "Download</button>" +
             (state.mcp && before !== null ? '<button id="share"></button>' : "") +
-            (undo ? '<button id="undo">Undo last edit</button>' : "") +
+            (undo ? '<button id="undo">' + icon("undo") + "Undo last edit</button>" : "") +
             '<button id="propose" class="primary">Review changes</button></div>',
           true,
         );
         if ($("share")) {
           const enable = !state.shared.includes(path);
           $("share").textContent = enable ? "Share with MCP" : "Stop sharing";
-          bind("share",async()=>{
-            if(enable && content()!==before) throw Error("Reopen the saved file before sharing.");
-            if(enable && !confirm("Share the saved path and text with your MCP client and its model? Check for secrets and private data first."))return;
+          bind("share", async () => {
+            if (enable && content() !== before) throw Error("Reopen the saved file before sharing.");
+            if (
+              enable &&
+              !confirm(
+                "Share the saved path and text with your MCP client and its model? Check for secrets and private data first.",
+              )
+            )
+              return;
             if (!enable && !allowClose()) return;
-            await api("share",{path,before,enable});
+            await api("share", { path, before, enable });
             closeModal();
             await refresh();
-            notice(enable?"Snapshot shared with MCP.":"Sharing stopped.");
+            notice(enable ? "Snapshot shared with MCP." : "Sharing stopped.");
           });
         }
         if (before === null) $("filename").value = path;
         $("editor").value = initial;
         $("editor").defaultValue = $("editor").value;
-        if ($("filename")) $("filename").defaultValue=path;
-        $("editor").onkeydown=e=>{
-          if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){
+        if ($("filename")) $("filename").defaultValue = path;
+        const field = $("editor"),
+          gutter = $("numbers");
+        let length = 0;
+        function cursor() {
+          const pos = field.selectionStart;
+          const part = field.value.slice(0, pos);
+          $("cursor").textContent =
+            "Ln " + part.split("\n").length + ", Col " + (pos - part.lastIndexOf("\n"));
+        }
+        function lineNumbers() {
+          const n = field.value.split("\n").length;
+          if (length !== n) {
+            gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+            length = n;
+          }
+          gutter.scrollTop = field.scrollTop;
+          const changed = field.value !== field.defaultValue || before === null || initial !== before;
+          $("dirty").textContent = changed ? "Unsaved changes" : "UTF-8";
+          $("dirty").classList.toggle("dirty", changed);
+          cursor();
+        }
+        field.onscroll = () => (gutter.scrollTop = field.scrollTop);
+        field.oninput = lineNumbers;
+        field.onclick = field.onkeyup = field.onselect = cursor;
+        lineNumbers();
+        if (!small.matches) ($("filename") || field).focus();
+        $("editor").onkeydown = (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             e.preventDefault();
             $("propose").click();
           }
         };
         const content = () =>
-          before?.includes("\r\n")
-            ? $("editor").value.replaceAll("\n", "\r\n")
-            : $("editor").value;
-        bind("download", () => {
-          let a = make("a");
-          a.download = path.split("/").pop() || "file.txt";
-          a.href = URL.createObjectURL(new Blob([content()]));
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        });
+          before?.includes("\r\n") ? $("editor").value.replaceAll("\n", "\r\n") : $("editor").value;
+        bind("download", () => download($("filename")?.value || path, content()));
         if (undo)
           bind("undo", async () => {
             if (!allowClose()) return;
-            await restore(state.history.find(x=>x.path===path),"undo");
+            await restore(
+              state.history.find((x) => x.path === path),
+              "undo",
+            );
           });
         bind("propose", async () => {
           let name = path;
           if (before === null) {
             let f = $("filename").value.trim();
             if (!f || f.includes("/")) throw Error("Enter one file name.");
-            if (state.items.some((x) => x.name === f))
-              throw Error("Open the existing file to edit it.");
+            if (state.items.some((x) => x.name === f)) throw Error("Open the existing file to edit it.");
             name = join(f);
           }
           const r = await api("stage", {
@@ -1464,23 +3060,46 @@
       }
       bind("new", () => editor("", null, ""));
       bind("upload", () => $("picker").click());
-      $("picker").onchange = () =>
-        job(async () => {
-          let f = $("picker").files[0];
-          $("picker").value = "";
-          if (!f) return;
-          if (f.size > 262144)
-            throw Error("Upload a UTF-8 file up to 256 KiB.");
-          const data = new TextDecoder("utf-8", {
-            fatal: true,
-            ignoreBOM: true,
-          }).decode(await f.arrayBuffer());
-          if (state.items.some((x) => x.name === f.name)) {
-            const p = join(f.name),
-              r = await api("read", { path: p });
-            editor(p, r.data, data);
-          } else editor(f.name, null, data);
-        });
+      $("picker").onchange = () => {
+        const f = $("picker").files[0];
+        $("picker").value = "";
+        job(() => uploadFile(f));
+      };
+      function isFileDrag(e) {
+        return e.dataTransfer?.types.includes("Files");
+      }
+      window.addEventListener("dragover", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        const active = state && !working && !$("dialog").open && $("browser").contains(e.target);
+        $("drop").hidden = !active;
+        e.dataTransfer.dropEffect = active ? "copy" : "none";
+      });
+      window.addEventListener("dragleave", (e) => {
+        if (!e.relatedTarget) $("drop").hidden = true;
+      });
+      window.addEventListener("drop", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        $("drop").hidden = true;
+        if (!state || working || $("dialog").open || !$("browser").contains(e.target)) return;
+        if (e.dataTransfer.files.length !== 1) return notice("Choose one UTF-8 text file at a time.");
+        const f = e.dataTransfer.files[0];
+        job(() => uploadFile(f));
+      });
+      async function uploadFile(f) {
+        if (!f) return;
+        if (f.size > 262144) throw Error("Upload a UTF-8 file up to 256 KiB.");
+        const data = new TextDecoder("utf-8", {
+          fatal: true,
+          ignoreBOM: true,
+        }).decode(await f.arrayBuffer());
+        if (state.items.some((x) => x.name === f.name)) {
+          const p = join(f.name),
+            r = await api("read", { path: p });
+          editor(p, r.data, data);
+        } else editor(f.name, null, data);
+      }
       async function review(id) {
         const r = await api("diff", { id });
         modal(
@@ -1488,70 +3107,97 @@
           '<p id="explain"></p><div id="summary"></div><pre id="diff"></pre><div class="spread"><button id="discard">Discard</button><button id="apply" class="primary">Apply change</button></div>',
           true,
         );
-        if(r.move){
-          $("heading").textContent=(r.move==="undo"?"Undo · ":"Redo · ")+r.path;
-          $("apply").textContent=r.move==="undo"?"Revert changes":"Reapply changes";
-          $("discard").textContent="Cancel";
+        if (r.move) {
+          $("heading").textContent = (r.move === "undo" ? "Undo · " : "Redo · ") + r.path;
+          $("apply").textContent = r.move === "undo" ? "Revert changes" : "Reapply changes";
+          $("discard").textContent = "Cancel";
         }
-        $("explain").textContent = r.source+" · "+(state.demo
-          ? "Demo only. Changes stay in memory."
-          : r.new
-            ? "Create a new file on this server."
-            : "A plaintext backup will be saved locally before writing.");
-        let before=0,after=0,added=0,removed=0;
-        for(const raw of r.lines.slice(2)){
-          const line=raw.replace(/\r?\n$/,"");
-          const hunk=line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/);
-          const cls=hunk?"hunk":line.startsWith("+")?"add":line.startsWith("-")?"minus":"";
-          if(hunk){before=+hunk[1];after=+hunk[2]}
-          if(cls==="add")added++;
-          if(cls==="minus")removed++;
-          const row=make("div","",cls);
-          row.append(make("i",hunk||cls==="add"?"":before++),
-                     make("i",hunk||cls==="minus"?"":after++),
-                     make("span",line||" "));
+        $("explain").textContent =
+          r.source +
+          " · " +
+          (state.demo
+            ? "Changes stay in memory."
+            : r.new
+              ? "Create a new file on this server."
+              : "A plaintext backup will be saved locally before writing.");
+        let before = 0,
+          after = 0,
+          added = 0,
+          removed = 0;
+        for (const raw of r.lines.slice(2)) {
+          const line = raw.replace(/\r?\n$/, "");
+          const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/);
+          const cls = hunk ? "hunk" : line.startsWith("+") ? "add" : line.startsWith("-") ? "minus" : "";
+          if (hunk) {
+            before = +hunk[1];
+            after = +hunk[2];
+          }
+          if (cls === "add") added++;
+          if (cls === "minus") removed++;
+          const row = make("div", "", cls);
+          row.append(
+            make("i", hunk || cls === "add" ? "" : before++),
+            make("i", hunk || cls === "minus" ? "" : after++),
+            make("span", line || " "),
+          );
           $("diff").append(row);
         }
-        $("summary").append(make("span","+"+added+" added","add"),make("span","−"+removed+" removed","minus"));
+        $("summary").append(
+          make("span", "+" + added + " added", "add"),
+          make("span", "−" + removed + " removed", "minus"),
+        );
         if (!r.lines.length) $("diff").textContent = "Create an empty file.";
         for (let a of ["apply", "discard"])
           bind(a, async () => {
             const result = await api(a, { id });
             closeModal();
-            if(a==="apply")recentPath=r.new?"":r.path;
+            if (a === "apply") recentPath = r.new ? "" : r.path;
             msg(
-              (a==="discard" ? "Discarded · " : r.move==="undo"?"Reverted · ":r.move==="redo"?"Reapplied · ":"Applied · ") +
+              (a === "discard"
+                ? "Discarded · "
+                : r.move === "undo"
+                  ? "Reverted · "
+                  : r.move === "redo"
+                    ? "Reapplied · "
+                    : "Applied · ") +
                 r.path +
                 (result.backup ? "\nBackup · " + result.backup : ""),
               "note",
             );
             await refresh();
+            if (small.matches && a === "apply" && !r.new && main.classList.contains("browse"))
+              notice("Saved. Undo is available in Assistant.");
           });
       }
       bind("exit", async () => {
         if (confirm("End this session and discard pending changes?")) {
           await api("exit");
           sessionStorage.clear();
-          document.body.replaceChildren(
-            make("p", "Session ended. You can close this tab.", "path"),
-          );
+          document.body.replaceChildren(make("p", "Session ended. You can close this tab.", "ended"));
         }
       });
-      if (location.protocol === "file:")
-        notice("Launch AiFTP with Install.cmd or python app.py.");
+      if (location.protocol === "file:") notice("Launch AiFTP with Install.cmd or python app.py.");
       else job(() => refresh(""));
-      let checking=false;
-      setInterval(async()=>{
-        if(!state?.mcp || checking || working || document.hidden || $("dialog").open)return;
-        checking=true;
-        const old=state;
-        try{
-          const data=await api("pending");
-          if(state===old && !working && JSON.stringify(state.pending)!==JSON.stringify(data.pending))
+      let checking = false;
+      setInterval(async () => {
+        if (!state?.mcp || checking || working || document.hidden || $("dialog").open) return;
+        checking = true;
+        const old = state;
+        try {
+          const data = await api("pending");
+          if (
+            state === old &&
+            !working &&
+            JSON.stringify(state.pending) !== JSON.stringify(data.pending)
+          )
             renderPending(data.pending);
-        }catch { state.mcp=false; notice("MCP session unavailable. Refresh to reconnect."); }
-        finally {checking=false}
-      },2000);
+        } catch {
+          state.mcp = false;
+          notice("MCP session unavailable. Refresh to reconnect.");
+        } finally {
+          checking = false;
+        }
+      }, 2000);
     </script>
   </body>
 </html>

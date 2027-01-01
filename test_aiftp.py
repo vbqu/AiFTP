@@ -6,6 +6,15 @@ from files import Workspace, Demo, Remote, clean
 
 
 class Tests(unittest.TestCase):
+    def test_modified(self):
+        fs = Demo()
+        path = "api/config.yml"
+        with patch("files.time.time", return_value=2000000000):
+            fs.write(path, b"workers: 8", fs.read(path))
+        self.assertEqual(fs.ls("api")[0]["modified"], 2000000000)
+        self.assertEqual(next(x for x in fs.ls("") if x["name"] == "api")["modified"],
+                         2000000000)
+
     def test_history(self):
         w = Workspace(Demo())
         path = "api/config.yml"
@@ -116,6 +125,7 @@ class Tests(unittest.TestCase):
                     fs.s = paramiko.SFTPClient(NamedSocket(fileno=a.dup().detach()))
                     fs.root = fs.s.normalize(".")
                     self.assertEqual(fs.ls("")[0]["name"], f.name)
+                    self.assertEqual(fs.ls("")[0]["modified"], int(f.stat().st_mtime))
                     with self.assertRaises(ValueError):
                         fs.read("link")
                     w = Workspace(fs)

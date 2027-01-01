@@ -49,6 +49,10 @@ class Demo:
             "compose.yaml": b"services:\n  web:\n    image: nginx:alpine\n",
             "settings.json": b'{"language": "en", "theme": "dark"}\n',
         }
+        # Sample file ages, in minutes. Edits use the actual session clock.
+        now = int(time.time())
+        ages = (325, 128, 12, 1440, 1530, 75, 4, 2880, 35, 1620)
+        self.modified = {p: now - age * 60 for p, age in zip(self.files, ages)}
 
     def ls(self, p):
         prefix = clean(p, True) + "/" if p else ""
@@ -56,7 +60,9 @@ class Demo:
         for k, b in self.files.items():
             if k.startswith(prefix):
                 n, sep, _ = k[len(prefix) :].partition("/")
-                items[n] = dict(name=n, dir=bool(sep), size=0 if sep else len(b))
+                modified = max(self.modified.get(k, 0), items.get(n, {}).get("modified", 0))
+                items[n] = dict(name=n, dir=bool(sep), size=0 if sep else len(b),
+                                modified=modified)
         return list(items.values())
 
     def read(self, p):
@@ -65,6 +71,7 @@ class Demo:
     def write(self, p, b, old):
         check(self.files.get(clean(p)) == old, "File changed. Reopen it first.")
         self.files[p] = b
+        self.modified[p] = int(time.time())
 
     def close(self):
         pass
@@ -145,7 +152,8 @@ class Remote:
             except ValueError:
                 continue
             result.append(
-                dict(name=a.filename, dir=stat.S_ISDIR(a.st_mode), size=a.st_size or 0)
+                dict(name=a.filename, dir=stat.S_ISDIR(a.st_mode), size=a.st_size or 0,
+                     modified=a.st_mtime)
             )
         return result
 
