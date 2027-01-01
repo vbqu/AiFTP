@@ -34,21 +34,20 @@ def text(data):
 
 
 class Demo:
-    name = "Paper SMP"
+    name = "staging.example"
 
     def __init__(self):
         self.files = {
             "server.properties": b"# Minecraft server properties\nmotd=Paper SMP\nmax-players=20\nview-distance=10\nsimulation-distance=10\ndifficulty=normal\nonline-mode=true\npvp=true\n",
             "plugins/Welcome/config.yml": b"message: Welcome to Paper SMP!\nshow-title: true\n",
-            "config/paper-global.yml": b"_version: 29\n",
-            "logs/latest.log": b"[Server thread/INFO]: Done (4.8s)!\n",
-            "world/notes.txt": b"Example world folder\n",
-            "bukkit.yml": b"settings:\n  allow-end: true\n",
-            "spigot.yml": b"settings:\n  restart-on-crash: true\n",
-            "permissions.yml": b"{}\n",
-            "whitelist.json": b"[]\n",
-            "ops.json": b"[]\n",
-            "eula.txt": b"eula=false\n",
+            "api/config.yml": b"workers: 2\ntimeout: 30\nlog_level: info\n",
+            "web/index.html": b"<!doctype html>\n<title>Welcome</title>\n<h1>Welcome</h1>\n",
+            "web/styles.css": b"body { color: #273549; }\n",
+            "nginx/site.conf": b"server {\n  listen 8080;\n  root /srv/web;\n}\n",
+            "logs/app.log": b"INFO worker pool ready\n",
+            "README.md": b"# Staging\nWeb, API and game server examples.\n",
+            "compose.yaml": b"services:\n  web:\n    image: nginx:alpine\n",
+            "settings.json": b'{"language": "en", "theme": "dark"}\n',
         }
 
     def ls(self, p):

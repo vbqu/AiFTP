@@ -19,28 +19,84 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def chat(provider, model, key, messages):
-    local = provider == "Ollama"
-    check(local or (provider == "OpenAI" and key), "Configure a model in AI settings.")
-    url = (
-        "http://127.0.0.1:11434/api/chat"
-        if local
-        else "https://api.openai.com/v1/chat/completions"
+CLOUD = ("OpenAI", "Claude", "Gemini")
+
+
+def inspect_text(w, p):
+    check(allowed(clean(p)), "Restricted path.")
+    check(
+        p.lower().endswith(
+            (
+                ".txt",
+                ".yml",
+                ".yaml",
+                ".properties",
+                ".toml",
+                ".cfg",
+                ".json",
+                ".ini",
+                ".conf",
+                ".log",
+                ".md",
+                ".html", ".css", ".js", ".ts", ".xml", ".csv",
+                ".py", ".php", ".lua", ".go", ".rs", ".java", ".sh",
+            )
+        ),
+        "Unsupported AI file type.",
     )
-    body = dict(model=model, messages=messages, stream=False)
+    b = w.fs.read(p)
+    check(len(b) <= 32768, "AI reads are limited to 32 KiB per file.")
+    data = text(b)
+    check(
+        not re.search(
+            r'(?im)BEGIN .*PRIVATE KEY|(?:password|secret|api[_-]?key|token|webhook|authorization)\s*["\x27]?[ \t]*[:=][ \t]*["\x27]?[^\s"\x27#\r\n]|sk-[\w-]{20,}',
+            data,
+        ),
+        "Possible secret detected. File withheld from the model.",
+    )
+    return data
+
+
+def chat(provider, model, key, messages):
     headers = {"Content-Type": "application/json"}
-    if local:
-        body["format"] = "json"
+    check(provider == "Ollama" or (provider in CLOUD and key), "Choose a provider and API key.")
+    check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}", model), "Invalid model ID.")
+    if provider == "Claude":
+        url = "https://api.anthropic.com/v1/messages"
+        headers.update({"x-api-key": key, "anthropic-version": "2023-06-01"})
+        body = dict(model=model, system=messages[0]["content"], messages=messages[1:], max_tokens=4096)
+    elif provider == "Gemini":
+        check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", model), "Use a Gemini model ID without models/.")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        headers["x-goog-api-key"] = key
+        body = dict(
+            systemInstruction={"parts": [{"text": messages[0]["content"]}]},
+            contents=[dict(role="model" if m["role"] == "assistant" else "user",
+                           parts=[{"text": m["content"]}]) for m in messages[1:]],
+            generationConfig={"responseMimeType": "application/json"},
+        )
     else:
-        headers["Authorization"] = "Bearer " + key
-        body["response_format"] = {"type": "json_object"}
+        body = dict(model=model, messages=messages, stream=False)
+        if provider == "Ollama":
+            url = "http://127.0.0.1:11434/api/chat"
+            body["format"] = "json"
+        else:
+            url = "https://api.openai.com/v1/chat/completions"
+            headers["Authorization"] = "Bearer " + key
+            body["response_format"] = {"type": "json_object"}
     req = urllib.request.Request(url, json.dumps(body).encode(), headers)
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=75) as f:
             d = json.loads(f.read(1000000))
-        return json.loads(
-            d["message"]["content"] if local else d["choices"][0]["message"]["content"]
-        )
+        if provider == "Claude":
+            raw = "".join(x["text"] for x in d["content"] if x.get("type") == "text")
+        elif provider == "Gemini":
+            raw = "".join(x.get("text", "") for x in d["candidates"][0]["content"]["parts"] if not x.get("thought"))
+        elif provider == "Ollama":
+            raw = d["message"]["content"]
+        else:
+            raw = d["choices"][0]["message"]["content"]
+        return json.loads(raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip())
     except urllib.error.HTTPError as e:
         raise ValueError(
             f"{provider} returned HTTP {e.code}. Check the model, key and quota."
@@ -56,7 +112,7 @@ def run(w, prompt, provider, model, key, trace, ask=chat):
     check(0 < len(prompt.strip()) <= 4000, "Use a prompt up to 4,000 characters.")
     demo = provider == "Demo"
     check(
-        not demo or isinstance(w.fs, Demo), "Select Ollama or OpenAI for a live server."
+        not demo or isinstance(w.fs, Demo), "Select a model provider for a live server."
     )
     seen = {}
 
@@ -70,34 +126,7 @@ def run(w, prompt, provider, model, key, trace, ask=chat):
                 for x in w.fs.ls(p)
                 if allowed(x["name"])
             ][:160]
-        check(
-            p.lower().endswith(
-                (
-                    ".txt",
-                    ".yml",
-                    ".yaml",
-                    ".properties",
-                    ".toml",
-                    ".cfg",
-                    ".json",
-                    ".ini",
-                    ".conf",
-                    ".log",
-                    ".md",
-                )
-            ),
-            "Unsupported AI file type.",
-        )
-        b = w.fs.read(p)
-        check(len(b) <= 32768, "AI reads are limited to 32 KiB per file.")
-        data = text(b)
-        check(
-            not re.search(
-                r'(?im)BEGIN .*PRIVATE KEY|(?:password|secret|api[_-]?key|token|webhook|authorization)\s*["\x27]?[ \t]*[:=][ \t]*["\x27]?[^\s"\x27#\r\n]|sk-[\w-]{20,}',
-                data,
-            ),
-            "Possible secret detected. File withheld from the model.",
-        )
+        data = inspect_text(w, p)
         seen[p] = data
         return data
 
@@ -107,24 +136,22 @@ def run(w, prompt, provider, model, key, trace, ask=chat):
         dict(role="user", content=json.dumps(dict(request=prompt, root=root))),
     ]
     if demo:
-        path = "server.properties"
-        data = inspect("read", path)
         edits = []
-        for field, pattern in [
-            ("max-players", r"(\d+)\s*(?:players|slots)"),
-            ("view-distance", r"view distance (?:to )?(\d+)"),
-        ]:
-            m = re.search(pattern, prompt, re.I)
-            if m:
-                line = re.search("(?m)^" + field + "=.*$", data)
+        rules = [
+            ("api/config.yml", r"workers to ([1-9]\d?)\b", r"^workers: \d+$", "workers: {}"),
+            ("web/index.html", r"heading to ([\w .!-]{1,60})$", r"^<h1>.*</h1>$", "<h1>{}</h1>"),
+            ("server.properties", r"(\d+)\s*(?:players|slots)", r"^max-players=.*$", "max-players={}"),
+            ("server.properties", r"view distance (?:to )?(\d+)", r"^view-distance=.*$", "view-distance={}"),
+        ]
+        for path, pattern, field, template in rules:
+            match = re.search(pattern, prompt.strip(), re.I)
+            if match:
+                line = re.search(field, inspect("read", path), re.M)
                 if line:
-                    edits.append(
-                        dict(path=path, find=line[0], replace=field + "=" + m[1])
-                    )
+                    edits.append(dict(path=path, find=line[0], replace=template.format(match[1])))
         reply = (
-            "I found the settings in server.properties. Review the proposed values. This demo only changes the sample files."
-            if edits
-            else "This sample supports “Set 40 players” and “Set view distance to 8”. Select a model for other requests."
+            "Review the proposed changes below. The sample stays in memory."
+            if edits else "Try changing the API workers, website heading or player limit. Choose a model for other requests."
         )
     else:
         for _ in range(10):

@@ -815,6 +815,7 @@
           const kind = dir
             ? "Folder"
             : {
+                html: "HTML", css: "CSS", js: "JS", py: "Python", xml: "XML",
                 yml: "YAML",
                 yaml: "YAML",
                 properties: "Properties",
@@ -855,6 +856,15 @@
           );
         $("count").textContent = items.length + " items";
       }
+      function renderPending(pending) {
+        state.pending=pending;
+        $("pending").replaceChildren();
+        for(const x of pending) {
+          const b=make("button","Review · "+x.path,"subtle");
+          b.onclick=()=>job(()=>review(x.id));
+          $("pending").append(b);
+        }
+      }
       async function refresh(path = cwd) {
         const direction = path === cwd ? 0 : path.length > cwd.length ? 1 : -1;
         let data;
@@ -888,12 +898,8 @@
             data.provider === "Off" ? "Choose model" : data.provider + "  ▾",
           ),
         );
-        $("pending").replaceChildren();
-        for (let x of data.pending) {
-          let b = make("button", "Review · " + x.path, "subtle");
-          b.onclick = () => job(() => review(x.id));
-          $("pending").append(b);
-        }
+        renderPending(data.pending);
+        if(data.mcp)$("kind").textContent += " · MCP ("+data.shared.length+")";
         $("blurb").textContent =
           data.provider === "Demo"
             ? "Try a sample change"
@@ -903,7 +909,7 @@
         $("ideas").replaceChildren();
         const ideas =
           data.provider === "Demo"
-            ? ["Set the limit to 40 players", "Set view distance to 8"]
+            ? ["Set API workers to 4", "Set website heading to Hello", "Set the limit to 40 players"]
             : [
                 "Summarize this server folder",
                 "Review the configuration files",
@@ -944,23 +950,24 @@
           "AI settings",
           '<label>Provider<select id="service"><option>Off</option>' +
             (state.demo ? "<option>Demo</option>" : "") +
-            '<option>Ollama</option><option>OpenAI</option></select></label><div id="options"><label>Model ID<input id="modelid" maxlength="120"></label><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
+            '<option>Ollama</option><option>OpenAI</option><option>Claude</option><option>Gemini</option></select></label><div id="options"><label>Model ID<input id="modelid" maxlength="120"></label><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
         );
         const service = $("service");
         service.value = state.provider;
         service.onchange = () => {
-          const cloud = service.value === "OpenAI";
+          const cloud = ["OpenAI","Gemini","Claude"].includes(service.value);
+          $("key").value = "";
           $("options").hidden = !cloud && service.value !== "Ollama";
           $("keyrow").hidden = !cloud;
           $("agree").checked = false;
           $("modelid").value =
             service.value === state.provider ? state.model : "";
           $("modelid").placeholder = cloud
-            ? "Chat Completions model ID"
+            ? service.value + " model ID"
             : "Installed Ollama model";
           $("access").textContent =
             (cloud
-              ? "OpenAI receives prompts, file names and text the agent reads. API charges may apply."
+              ? service.value + " receives prompts, file names and text the agent reads. API charges may apply."
               : "Requests go to Ollama on this PC. Choose a local model for offline use.") +
             " Use a dedicated folder without secrets or private data. Every write needs your approval.";
         };
@@ -1058,10 +1065,23 @@
             ? '<label>File name<input id="filename" placeholder="config.yml"></label>'
             : "") +
             '<textarea id="editor" aria-label="File content" spellcheck="false"></textarea><div class="spread"><button id="download">Download</button>' +
+            (state.mcp && before !== null ? '<button id="share"></button>' : "") +
             (undo ? '<button id="undo">Restore previous</button>' : "") +
             '<button id="propose" class="primary">Review changes</button></div>',
           true,
         );
+        if ($("share")) {
+          const enable = !state.shared.includes(path);
+          $("share").textContent = enable ? "Share with MCP" : "Stop sharing";
+          bind("share",async()=>{
+            if(enable && content()!==before) throw Error("Reopen the saved file before sharing.");
+            if(enable && !confirm("Share the saved path and text with your MCP client and its model? Check for secrets and private data first."))return;
+            await api("share",{path,before,enable});
+            closeModal();
+            await refresh();
+            notice(enable?"Snapshot shared with MCP.":"Sharing stopped.");
+          });
+        }
         if (before === null) $("filename").value = path;
         $("editor").value = initial;
         const content = () =>
@@ -1169,6 +1189,18 @@
       if (location.protocol === "file:")
         notice("Launch AiFTP with Install.cmd or python app.py.");
       else job(() => refresh(""));
+      let checking=false;
+      setInterval(async()=>{
+        if(!state?.mcp || checking || working || document.hidden || $("dialog").open)return;
+        checking=true;
+        const old=state;
+        try{
+          const data=await api("pending");
+          if(state===old && !working && JSON.stringify(state.pending)!==JSON.stringify(data.pending))
+            renderPending(data.pending);
+        }catch { state.mcp=false; notice("MCP session unavailable. Refresh to reconnect."); }
+        finally {checking=false}
+      },2000);
     </script>
   </body>
 </html>

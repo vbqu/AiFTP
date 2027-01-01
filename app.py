@@ -8,7 +8,10 @@ from files import Workspace, Remote, Demo, check, text, clean
 
 
 class App:
-    def __init__(self):
+    def __init__(self, mcp=False):
+        self.mcp = mcp
+        self.shared = {}
+        self.ended = False
         self.w = Workspace(Demo())
         self.trace = []
         self.lock = threading.Lock()
@@ -24,7 +27,8 @@ class App:
             try:
                 return self.action(a, q)
             finally:
-                self.last = time.monotonic()
+                if a != "pending":
+                    self.last = time.monotonic()
 
     def action(self, a, q):
         w = self.w
@@ -32,14 +36,28 @@ class App:
         if a in ("connect", "disconnect"):
             fs = Remote(**q["server"]) if a == "connect" else Demo()
             w.fs.close()
+            self.shared.clear()
             self.w = Workspace(fs)
             self.trace = []
             self.provider = "Demo" if a == "disconnect" else "Off"
             self.model = self.key = ""
             return {}
+        if a == "share":
+            check(self.mcp and not self.ended, "Launch through the MCP client first.")
+            if q["enable"]:
+                check(len(self.shared) < 12, "Unshare a file first.")
+                data = agent.inspect_text(w, p)
+                check(data == q["before"], "File changed. Reopen it before sharing.")
+                self.shared[p] = (secrets.token_hex(16), data)
+            else:
+                self.shared.pop(p, None)
+            return {}
+        if a == "pending":
+            return dict(pending=[dict(id=i, path=v[0]) for i,v in w.pending.items()])
         if a == "list":
             entries = w.fs.ls(clean(p, True))
             return dict(
+                mcp=self.mcp, shared=list(self.shared),
                 name=w.fs.name,
                 demo=isinstance(w.fs, Demo),
                 items=entries,
@@ -52,17 +70,17 @@ class App:
         if a == "settings":
             provider = q["provider"]
             check(
-                provider in ("Off", "Ollama", "OpenAI")
+                provider in ("Off", "Ollama", *agent.CLOUD)
                 or (provider == "Demo" and isinstance(w.fs, Demo)),
                 "Invalid provider.",
             )
-            if provider in ("OpenAI", "Ollama"):
+            if provider in ("Ollama", *agent.CLOUD):
                 check(q["model"].strip(), "Enter your model name.")
-            if provider == "OpenAI":
+            if provider in agent.CLOUD:
                 check(q["key"].strip(), "Enter an API key.")
             self.provider = provider
             self.model = q["model"].strip()
-            self.key = q["key"].strip() if provider == "OpenAI" else ""
+            self.key = q["key"].strip() if provider in agent.CLOUD else ""
             return {}
         if a == "ask":
             self.trace = []
@@ -93,6 +111,7 @@ class App:
             del w.pending[i]
             return {}
         if a == "apply":
+            self.shared.pop(w.pending[i][0], None)
             return w.apply(i)
         raise ValueError("Unknown action.")
 
@@ -161,11 +180,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, response)
 
 
-def serve():
+def serve(app=None, ready=None):
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as s:
         s.host = "127.0.0.1:" + str(s.server_port)
         s.token = secrets.token_urlsafe(32)
-        s.app = App()
+        s.app = app or App()
         url = "http://" + s.host + "/#" + s.token
 
         def idle():
@@ -176,7 +195,9 @@ def serve():
                     return
 
         threading.Thread(target=idle, daemon=True).start()
-        if "--test" in sys.argv:
+        if ready:
+            ready(s, url)
+        elif "--test" in sys.argv:
             print(url, flush=True)
         else:
             print("AiFTP is running locally. Close this console to quit.")
@@ -188,6 +209,8 @@ def serve():
             pass
         finally:
             with s.app.lock:
+                s.app.ended = True
+                s.app.shared.clear()
                 s.app.w.fs.close()
 
 
