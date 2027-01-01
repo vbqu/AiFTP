@@ -62,6 +62,8 @@ Connecting a server turns AI off. Open **AI settings** and choose a provider.
 
 Cloud providers require their own API credentials and can incur charges. Chat subscriptions are separate. Built-in providers have broader access than the MCP snapshot tools. Allow folder access only for data you can share with your provider. Prompts, directory names and the text the model chooses to read are sent to that provider. File filters can miss sensitive data. Keep secrets, private logs and personal information outside the account's accessible folder. Never put passwords in the prompt.
 
+[Select **AI settings → Provider → Model → Effort**](models.png). The model menu contains presets, not a live list of your account or installed models. Select **Custom model…** to enter another ID. Choose a model you have access to. Ollama models must already be installed. **Provider default** sends no effort override. Higher levels can take longer and cost more. The picker shows only configured levels for each preset. To switch models on the same cloud provider, leave the key blank to reuse the current session key.
+
 Try “Find the default timeout for the API and propose 45 seconds.” Each request starts fresh at the root and can make up to ten model calls, with up to 160 entries per listing and 32 KiB per standard text or configuration file. The activity log shows attempted reads. The model can propose exact replacements in up to eight existing files. It cannot run commands, restart the server or write directly.
 
 ## Recovery and limitations

@@ -57,7 +57,37 @@ def inspect_text(w, p):
     return data
 
 
-def chat(provider, model, key, messages):
+LEVELS = ("low", "medium", "high")
+MODELS = {
+    "OpenAI": {
+        "gpt-5.4": ("none", *LEVELS, "xhigh"),
+        "gpt-5.4-mini": ("none", *LEVELS, "xhigh"),
+        "gpt-4.1": (),
+    },
+    "Claude": {
+        "claude-sonnet-4-6": LEVELS,
+        "claude-opus-4-6": (*LEVELS, "max"),
+        "claude-haiku-4-5": (),
+    },
+    "Gemini": {
+        "gemini-3.1-pro-preview": LEVELS,
+        "gemini-3.1-flash-lite": ("minimal", *LEVELS),
+        "gemini-3.6-flash": ("minimal", *LEVELS),
+    },
+    "Ollama": {
+        "gpt-oss:20b": LEVELS, "gpt-oss:120b": LEVELS,
+        "qwen3:8b": ("on", "off"), "qwen3:14b": ("on", "off"),
+    },
+}
+
+
+def validate_effort(provider, model, effort):
+    check(effort == "default" or effort in MODELS.get(provider, {}).get(model, ()),
+          "Unsupported effort for this model.")
+
+
+def chat(provider, model, key, messages, effort="default"):
+    validate_effort(provider, model, effort)
     headers = {"Content-Type": "application/json"}
     check(provider == "Ollama" or (provider in CLOUD and key), "Choose a provider and API key.")
     check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}", model), "Invalid model ID.")
@@ -84,6 +114,15 @@ def chat(provider, model, key, messages):
             url = "https://api.openai.com/v1/chat/completions"
             headers["Authorization"] = "Bearer " + key
             body["response_format"] = {"type": "json_object"}
+    if effort != "default":
+        if provider == "OpenAI":
+            body["reasoning_effort"] = effort
+        elif provider == "Claude":
+            body["output_config"] = {"effort": effort}
+        elif provider == "Gemini":
+            body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": effort.upper()}
+        elif provider == "Ollama":
+            body["think"] = {"on": True, "off": False}.get(effort, effort)
     req = urllib.request.Request(url, json.dumps(body).encode(), headers)
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=75) as f:
@@ -107,7 +146,7 @@ def chat(provider, model, key, messages):
         ) from None
 
 
-def run(w, prompt, provider, model, key, trace, ask=chat):
+def run(w, prompt, provider, model, key, trace, ask=chat, effort="default"):
     check(not w.pending, "Review or discard the current changes first.")
     check(0 < len(prompt.strip()) <= 4000, "Use a prompt up to 4,000 characters.")
     demo = provider == "Demo"
@@ -155,7 +194,7 @@ def run(w, prompt, provider, model, key, trace, ask=chat):
         )
     else:
         for _ in range(10):
-            obj = ask(provider, model, key, messages)
+            obj = ask(provider, model, key, messages, **({"effort": effort} if effort != "default" else {}))
             check(isinstance(obj, dict), "Expected a JSON object.")
             if "reply" in obj:
                 reply, edits = obj["reply"], obj.get("edits", [])

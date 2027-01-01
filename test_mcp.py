@@ -31,6 +31,27 @@ class MCPTests(unittest.TestCase):
                 self.assertNotIn("hiddenkey",req.full_url+req.data.decode())
                 self.assertEqual("hiddenkey" in str(req.headers),provider!="Ollama")
 
+    def test_effort(self):
+        messages = [{"role":"system","content":"JSON"}, {"role":"user","content":"hi"}]
+        for provider, model, effort, fields, expected in [
+            ("OpenAI","gpt-5.4","xhigh",["reasoning_effort"],"xhigh"),
+            ("Claude","claude-sonnet-4-6","medium",["output_config","effort"],"medium"),
+            ("Gemini","gemini-3.1-pro-preview","high",["generationConfig","thinkingConfig","thinkingLevel"],"HIGH"),
+            ("Ollama","qwen3:8b","off",["think"],False),
+            ("Ollama","gpt-oss:20b","low",["think"],"low"),
+        ]:
+            with self.subTest(provider=provider), patch("agent.urllib.request.build_opener") as build:
+                conn = build.return_value.open
+                conn.return_value.__enter__.return_value.read.return_value = b"{}"
+                with self.assertRaises(ValueError):  # Empty response, inspect outgoing request.
+                    agent.chat(provider,model,"key",messages,effort)
+                value = json.loads(conn.call_args.args[0].data)
+                for field in fields:
+                    value = value[field]
+                self.assertEqual(value,expected)
+        with self.assertRaises(ValueError):
+            agent.validate_effort("Claude","claude-haiku-4-5","max")
+
     def test_grants(self):
         app=App(mcp=True)
         with patch.object(bridge,"app",app):

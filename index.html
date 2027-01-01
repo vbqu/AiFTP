@@ -600,7 +600,8 @@
     #compose:focus-within {border-color:#ffd17a99;box-shadow:0 0 0 3px #ffd17a0b}
     #compose #send {width:32px;height:32px;border-radius:10px}
     #provider {color:#ced0d6;min-width:0;padding-inline:5px}
-    #permission {font-size:12px;padding-inline:6px;color:#b9bbc4}
+    #provider span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #permission {flex:none;font-size:12px;padding-inline:6px;color:#b9bbc4}
     #permission[aria-pressed=true] {background:#ffcf7412;color:var(--gold);border-color:#ffcf7455}
     #permission:disabled {opacity:.55}
     #prompt {height:60px}
@@ -1148,9 +1149,10 @@
         $("provider").replaceChildren(
           make(
             "span",
-            data.provider === "Off" ? "Choose model" : data.provider + "  ▾",
+            data.provider === "Off" ? "Choose model" : (data.model || data.provider) + (data.effort === "default" ? "" : " · " + data.effort) + "  ▾",
           ),
         );
+        $("provider").title = [data.provider,data.model,data.effort].filter(Boolean).join(" · ");
         renderPending(data.pending);
         if(data.mcp)$("kind").textContent += " · MCP ("+data.shared.length+")";
         $("blurb").textContent =
@@ -1205,9 +1207,26 @@
           "AI settings",
           '<label>Provider<select id="service"><option>Off</option>' +
             (state.demo ? "<option>Demo</option>" : "") +
-            '<option>Ollama</option><option>OpenAI</option><option>Claude</option><option>Gemini</option></select></label><div id="options"><label>Model ID<input id="modelid" maxlength="120"></label><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
+            '<option>Ollama</option><option>OpenAI</option><option>Claude</option><option>Gemini</option></select></label><div id="options"><label>Model<select id="preset"></select></label><label id="customrow">Custom model ID<input id="modelid" maxlength="120"></label><label>Effort<select id="effort"></select></label><p id="effortInfo"></p><label id="keyrow">API key<input id="key" type="password" autocomplete="off"></label><p id="access"></p><label><input id="agree" type="checkbox" style="width:auto;display:inline"> Allow this model to browse the workspace for my requests.</label></div><button id="save" class="primary">Save settings</button>',
         );
         const service = $("service");
+        const preset = $("preset"), model = $("modelid"), effort = $("effort");
+        function updateEffort(){
+          const levels = state.catalog[service.value]?.[model.value.trim()] || [];
+          effort.replaceChildren(new Option("Provider default","default"));
+          for(const level of levels)
+            effort.add(new Option(level === "xhigh" ? "Extra high" : level[0].toUpperCase()+level.slice(1),level));
+          effort.disabled = !levels.length;
+          $("effortInfo").textContent = levels.length
+            ? "Higher effort may increase response time and cost."
+            : "This model uses its own default settings.";
+        }
+        preset.onchange = () => {
+          $("customrow").hidden = !!preset.value;
+          model.value = preset.value;
+          updateEffort();
+        };
+        model.oninput = updateEffort;
         service.value = state.provider;
         service.onchange = () => {
           const cloud = ["OpenAI","Gemini","Claude"].includes(service.value);
@@ -1215,8 +1234,18 @@
           $("options").hidden = !cloud && service.value !== "Ollama";
           $("keyrow").hidden = !cloud;
           $("agree").checked = false;
-          $("modelid").value =
-            service.value === state.provider ? state.model : "";
+          const current = service.value === state.provider;
+          const ids = Object.keys(state.catalog[service.value] || {});
+          preset.replaceChildren(...ids.map(id => new Option(id,id)),new Option("Custom model…",""));
+          preset.value = current && ids.includes(state.model) ? state.model : "";
+          if(!current && cloud) preset.value = ids[0];
+          preset.onchange();
+          if(current){
+            model.value = state.model;
+            updateEffort();
+            effort.value = state.effort;
+          }
+          $("key").placeholder = current && cloud ? "Leave blank to keep current key" : "";
           $("modelid").placeholder = cloud
             ? service.value + " model ID"
             : "Installed Ollama model";
@@ -1224,7 +1253,7 @@
             (cloud
               ? service.value + " receives prompts, file names and text the agent reads. API charges may apply."
               : "Requests go to Ollama on this PC. Choose a local model for offline use.") +
-            " Use a dedicated folder without secrets or private data. Every write needs your approval.";
+            " Use a dedicated folder without secrets or private data. Saving resets permissions to Ask first.";
         };
         service.onchange();
         bind("save", async () => {
@@ -1233,6 +1262,7 @@
           await api("settings", {
             provider: service.value,
             model: $("modelid").value,
+            effort: effort.value,
             key: $("key").value,
           });
           closeModal();

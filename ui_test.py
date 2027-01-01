@@ -99,12 +99,29 @@ try:
         p.click("#permission")
         p.click("#enableAuto")
         p.click("#model")
+        p.set_viewport_size(dict(width=960, height=860))
+        p.select_option("#service", "OpenAI")
+        p.select_option("#effort","high")
+        p.locator("#dialog").screenshot(path="models.png")
         p.select_option("#service", "Ollama")
+        for provider, model, effort in [("OpenAI","gpt-5.4","xhigh"),("Claude","claude-sonnet-4-6","medium"),("Gemini","gemini-3.1-flash-lite","minimal"),("Ollama","qwen3:8b","off")]:
+            p.select_option("#service", provider)
+            p.select_option("#preset", model)
+            p.select_option("#effort", effort)
+            assert p.input_value("#modelid") == model
+        p.select_option("#preset","")
+        assert p.is_disabled("#effort")
         p.fill("#modelid", "test")
+        p.select_option("#preset","gpt-oss:20b")
+        p.select_option("#effort","high")
         p.check("#agree")
         p.click("#save")
         p.wait_for_selector("#dialog", state="hidden")
-        assert "Ollama" in p.inner_text("#provider")
+        assert "gpt-oss:20b · high" in p.inner_text("#provider")
+        p.click("#model")
+        assert p.input_value("#effort") == "high"
+        assert p.input_value("#preset") == "gpt-oss:20b"
+        p.click("#close")
         assert p.inner_text("#permission") == "Ask first"
         assert not errors, errors
         b.close()

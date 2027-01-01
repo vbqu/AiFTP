@@ -18,6 +18,7 @@ class App:
         self.last = time.monotonic()
         self.scope = secrets.token_hex(16)
         self.provider = "Demo"
+        self.effort = "default"
         self.model = ""
         self.key = ""
 
@@ -42,6 +43,7 @@ class App:
             self.w = Workspace(fs)
             self.trace = []
             self.provider = "Demo" if a == "disconnect" else "Off"
+            self.effort = "default"
             self.model = self.key = ""
             return {}
         if a == "share":
@@ -65,7 +67,7 @@ class App:
                 demo=isinstance(w.fs, Demo),
                 items=entries,
                 provider=self.provider,
-                model=self.model,
+                model=self.model, effort=self.effort, catalog=agent.MODELS,
                 pending=[dict(id=i, path=v[0]) for i, v in w.pending.items()],
             )
         if a == "read":
@@ -79,12 +81,17 @@ class App:
             )
             if provider in ("Ollama", *agent.CLOUD):
                 check(q["model"].strip(), "Enter your model name.")
+            effort = q.get("effort", "default")
+            agent.validate_effort(provider, q["model"].strip(), effort)
+            key = ""
             if provider in agent.CLOUD:
-                check(q["key"].strip(), "Enter an API key.")
+                key = q["key"].strip() or (self.key if provider == self.provider else "")
+                check(key, "Enter an API key.")
             self.scope = secrets.token_hex(16)
             self.provider = provider
             self.model = q["model"].strip()
-            self.key = q["key"].strip() if provider in agent.CLOUD else ""
+            self.key = key
+            self.effort = effort
             return {}
         if a == "ask":
             self.trace = []
@@ -92,7 +99,7 @@ class App:
             if "scope" in q:
                 check(q["scope"] == self.scope, "Workspace or model changed. Refresh first.")
             return agent.run(
-                w, q["prompt"], self.provider, self.model, self.key, self.trace
+                w, q["prompt"], self.provider, self.model, self.key, self.trace, effort=self.effort
             )
         if a == "stage":
             old = q["before"]
