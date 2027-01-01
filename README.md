@@ -66,7 +66,11 @@ Try “Find the default timeout for the API and propose 45 seconds.” Each requ
 
 ## Recovery and limitations
 
-Review and apply one file at a time. AiFTP checks for intervening edits and saves a plaintext copy of an existing file in `~/.aiftp/backups` before replacement. The chat records the backup path.
+**Ask first** is the default. Click it beside the model picker and select **Full permission** to auto-apply the built-in assistant’s edits to existing text files. Click **Full permission** again to switch back. Reloading the tab, reconnecting or saving model settings resets the mode. Manual edits, MCP proposals and history actions still require review.
+
+Use automatic edits only in trusted folders. A bad edit can affect running services. Files are saved individually. An error stops the batch and restores review mode. Check earlier saves in **Change history** and review remaining proposals separately.
+
+In either mode, AiFTP checks for intervening edits and saves a plaintext copy of an existing file in `~/.aiftp/backups` before replacement. The chat records the backup path.
 
 - **Discard** removes an unapproved proposal without writing anything.
 - **Undo** opens a reverse diff for an applied edit. Confirm with **Revert changes**, or choose **Cancel** to keep the current file.

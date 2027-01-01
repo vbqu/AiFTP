@@ -16,6 +16,7 @@ class App:
         self.trace = []
         self.lock = threading.Lock()
         self.last = time.monotonic()
+        self.scope = secrets.token_hex(16)
         self.provider = "Demo"
         self.model = ""
         self.key = ""
@@ -37,6 +38,7 @@ class App:
             fs = Remote(**q["server"]) if a == "connect" else Demo()
             w.fs.close()
             self.shared.clear()
+            self.scope = secrets.token_hex(16)
             self.w = Workspace(fs)
             self.trace = []
             self.provider = "Demo" if a == "disconnect" else "Off"
@@ -57,7 +59,7 @@ class App:
         if a == "list":
             entries = w.fs.ls(clean(p, True))
             return dict(
-                mcp=self.mcp, shared=list(self.shared),
+                scope=self.scope, mcp=self.mcp, shared=list(self.shared),
                 history=w.history(),
                 name=w.fs.name,
                 demo=isinstance(w.fs, Demo),
@@ -79,6 +81,7 @@ class App:
                 check(q["model"].strip(), "Enter your model name.")
             if provider in agent.CLOUD:
                 check(q["key"].strip(), "Enter an API key.")
+            self.scope = secrets.token_hex(16)
             self.provider = provider
             self.model = q["model"].strip()
             self.key = q["key"].strip() if provider in agent.CLOUD else ""
@@ -86,6 +89,8 @@ class App:
         if a == "ask":
             self.trace = []
             check(self.provider != "Off", "Choose a provider in AI settings.")
+            if "scope" in q:
+                check(q["scope"] == self.scope, "Workspace or model changed. Refresh first.")
             return agent.run(
                 w, q["prompt"], self.provider, self.model, self.key, self.trace
             )

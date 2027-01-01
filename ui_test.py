@@ -82,6 +82,22 @@ try:
         p.get_by_role("button",name="Root",exact=True).last.click()
         p.get_by_text("compose.yaml",exact=True).wait_for()
         p.click("#assistantTab")
+        assert p.inner_text("#permission") == "Ask first"
+        p.click("#permission")
+        p.click("#enableAuto")
+        p.fill("#prompt", "Set API workers to 6")
+        p.click("#send")
+        p.get_by_text("Auto-applied · api/config.yml").wait_for()
+        assert p.locator("#pending button").count() == 0
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        p.click("#messages .revision .row button")
+        assert "-workers: 6" in p.inner_text("#diff")
+        p.click("#apply")
+        p.wait_for_selector("#dialog", state="hidden")
+        p.click("#permission")
+        assert p.inner_text("#permission") == "Ask first"
+        p.click("#permission")
+        p.click("#enableAuto")
         p.click("#model")
         p.select_option("#service", "Ollama")
         p.fill("#modelid", "test")
@@ -89,6 +105,7 @@ try:
         p.click("#save")
         p.wait_for_selector("#dialog", state="hidden")
         assert "Ollama" in p.inner_text("#provider")
+        assert p.inner_text("#permission") == "Ask first"
         assert not errors, errors
         b.close()
         print("UI passed")

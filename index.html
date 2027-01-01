@@ -599,7 +599,10 @@
     #compose {background:#1e2025;padding:12px;margin:0 18px 18px;border-radius:15px;border-color:#ffffff24;box-shadow:0 8px 24px #0002}
     #compose:focus-within {border-color:#ffd17a99;box-shadow:0 0 0 3px #ffd17a0b}
     #compose #send {width:32px;height:32px;border-radius:10px}
-    #provider {color:#ced0d6}
+    #provider {color:#ced0d6;min-width:0;padding-inline:5px}
+    #permission {font-size:12px;padding-inline:6px;color:#b9bbc4}
+    #permission[aria-pressed=true] {background:#ffcf7412;color:var(--gold);border-color:#ffcf7455}
+    #permission:disabled {opacity:.55}
     #prompt {height:60px}
     #pending button {background:#ffcf7412;border-color:#ffcf742e;justify-content:flex-start;padding:10px 12px;width:100%;white-space:normal;overflow-wrap:anywhere}
     #pending {padding:0 18px}
@@ -762,7 +765,8 @@
             aria-label="Message"
           ></textarea>
           <div class="spread">
-            <button class="ghost" id="provider">Demo</button
+            <button class="ghost" id="provider">Demo</button>
+            <button class="ghost" id="permission" aria-pressed="false" title="Change assistant permissions">Ask first</button
             ><button
               class="primary"
               data-icon="arrow"
@@ -1155,7 +1159,7 @@
             : data.provider === "Off"
               ? "Choose a model in AI settings."
               : "Ask about this folder";
-        $("context").textContent=data.provider==="Demo"?"Try a request on the sample server. Review the diff before you apply it.":data.provider==="Off"?"Connect a provider to ask about your files.":"Changes wait for your approval.";
+        renderPermission();
         $("ideas").replaceChildren();
         const ideas =
           data.provider === "Demo"
@@ -1268,6 +1272,36 @@
           }
         });
       });
+      // Tab-local, scoped to the current connection and model.
+      let autoScope = null;
+      function renderPermission(){
+        if(autoScope !== state.scope) autoScope = null;
+        const enabled = !!autoScope;
+        $("permission").textContent = enabled ? "Full permission" : "Ask first";
+        $("permission").setAttribute("aria-pressed", String(enabled));
+        $("permission").disabled = state.provider === "Off";
+        $("context").textContent = enabled
+          ? "Assistant edits are saved automatically. Use Undo to revert."
+          : state.provider === "Demo" ? "Try a request on the sample server. Review the diff before you apply it."
+          : state.provider === "Off" ? "Connect a provider to ask about your files." : "Changes wait for your approval.";
+      }
+      bind("permission", () => {
+        if(autoScope){
+          autoScope = null;
+          renderPermission();
+          return;
+        }
+        modal("Assistant permissions", `<p><b>Ask first</b> lets you review each edit before saving.</p>
+          <p><b>Full permission</b> saves assistant edits to existing text files immediately, up to eight files per request. Mistakes can affect live services. Use only in trusted folders.</p>
+          <p>Backups and Undo stay available. Manual edits and MCP requests still require review. Reloading, reconnecting or saving model settings resets this mode.</p>
+          <div class="spread"><button id="keepReview">Ask first</button><button id="enableAuto" class="primary">Full permission</button></div>`);
+        bind("keepReview", closeModal);
+        bind("enableAuto", () => {
+          autoScope = state.scope;
+          renderPermission();
+          closeModal();
+        });
+      });
       async function ask() {
         const prompt = $("prompt").value.trim();
         if (!prompt) return;
@@ -1285,12 +1319,32 @@
           } catch {}
         }, 600);
         try {
-          const result = await api("ask", { prompt });
+          const automatic = !!autoScope && autoScope === state.scope;
+          const result = await api("ask", { prompt, scope:state.scope });
           msg((await api("trace")).trace.join("\n"), "note");
-          msg(result.reply, "answer");
+          if(!(automatic && state.provider === "Demo" && result.changes.length))
+            msg(result.reply, "answer");
+          if(automatic){
+            // Only apply IDs returned by this prompt, never unrelated pending edits.
+            for(const change of result.changes){
+              try {
+                const saved = await api("apply", {id:change.id});
+                recentPath = change.path;
+                msg("Auto-applied · " + change.path + (saved.backup ? "\nBackup · " + saved.backup : ""), "note");
+              } catch(error){
+                autoScope = null;
+                renderPermission();
+                msg("Stopped at " + change.path + ". Check the file and review remaining edits. " + error.message, "answer");
+                break;
+              }
+            }
+          }
           await refresh();
         } catch (e) {
+          autoScope = null;
+          renderPermission();
           msg(e.message, "answer");
+          await refresh();
           $("prompt").value = prompt;
         } finally {
           active = false;
