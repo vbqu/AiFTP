@@ -32,6 +32,18 @@ try:
         p.screenshot(path="review.png")
         p.click("#apply")
         p.wait_for_selector("#dialog", state="hidden")
+        p.click("#messages .revision .row button")
+        assert p.inner_text("#apply")=="Revert changes"
+        assert "+workers: 2" in p.inner_text("#diff")
+        p.click("#discard")
+        p.click("#messages .revision .row button")
+        p.click("#apply")
+        p.click("#messages .revision .row button")
+        assert p.inner_text("#apply")=="Reapply changes"
+        p.click("#apply")
+        p.click("#history")
+        assert "api/config.yml" in p.inner_text("#form")
+        p.click("#close")
         p.get_by_text("api", exact=True).first.click()
         p.get_by_text("config.yml", exact=True).first.click()
         assert "workers: 4" in p.input_value("#editor")

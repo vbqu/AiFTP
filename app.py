@@ -58,6 +58,7 @@ class App:
             entries = w.fs.ls(clean(p, True))
             return dict(
                 mcp=self.mcp, shared=list(self.shared),
+                history=w.history(),
                 name=w.fs.name,
                 demo=isinstance(w.fs, Demo),
                 items=entries,
@@ -66,7 +67,7 @@ class App:
                 pending=[dict(id=i, path=v[0]) for i, v in w.pending.items()],
             )
         if a == "read":
-            return dict(data=text(w.fs.read(clean(p))), undo=p in w.undo)
+            return dict(data=text(w.fs.read(clean(p))), undo=any(r[1] == p for r in w.past))
         if a == "settings":
             provider = q["provider"]
             check(
@@ -93,8 +94,8 @@ class App:
             return w.stage(
                 p, None if old is None else old.encode(), q["after"].encode()
             )
-        if a == "undo":
-            return w.stage(p, *w.undo[p])
+        if a in ("undo", "redo"):
+            return w.restore(p, a, q["revision"])
         i = q["id"]
         if a == "diff":
             path, b, c = w.pending[i]
@@ -106,9 +107,10 @@ class App:
                     tofile="after",
                 )
             )
-            return dict(path=path, lines=lines, new=b is None, after=text(c))
+            return dict(path=path, lines=lines, new=b is None, after=text(c),
+                        source=w.sources[i], move=w.moves[i][0] if i in w.moves else "")
         if a == "discard":
-            del w.pending[i]
+            w.discard(i)
             return {}
         if a == "apply":
             self.shared.pop(w.pending[i][0], None)

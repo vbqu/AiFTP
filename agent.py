@@ -196,7 +196,7 @@ def run(w, prompt, provider, model, key, trace, ask=chat):
     return dict(
         reply=reply,
         changes=[
-            w.stage(p, seen[p].encode(), v.encode())
+            w.stage(p, seen[p].encode(), v.encode(), provider)
             for p, v in changed.items()
             if v != seen[p]
         ],

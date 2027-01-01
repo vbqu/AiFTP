@@ -6,6 +6,34 @@ from files import Workspace, Demo, Remote, clean
 
 
 class Tests(unittest.TestCase):
+    def test_history(self):
+        w = Workspace(Demo())
+        path = "api/config.yml"
+        first = w.fs.read(path)
+        def edit(data):
+            w.apply(w.stage(path, w.fs.read(path), data, "MCP")["id"])
+        def move(direction):
+            return w.restore(path, direction, w.history()[0][direction]["id"])["id"]
+        edit(b"second")
+        edit(b"third")
+        w.discard(move("undo"))
+        self.assertEqual(w.fs.read(path), b"third")
+        w.apply(move("undo"))
+        w.apply(move("undo"))
+        self.assertEqual(w.fs.read(path), first)
+        w.apply(move("redo"))
+        self.assertEqual(w.fs.read(path), b"second")
+        edit(b"fourth")
+        self.assertFalse(w.future)
+        pending = move("undo")
+        w.fs.files[path] = b"changed elsewhere"
+        with self.assertRaises(ValueError):
+            w.apply(pending)
+        w.discard(pending)
+        with self.assertRaises(ValueError):
+            move("undo")
+        self.assertEqual(w.fs.read(path), b"changed elsewhere")
+
     def test_agent(self):
         w = Workspace(Demo())
         steps = iter(
@@ -95,7 +123,7 @@ class Tests(unittest.TestCase):
                     out = w.apply(proposal["id"])
                     self.assertEqual(Path(out["backup"]).read_bytes(), b"old")
                     self.assertEqual(f.read_bytes(), b"new")
-                    w.apply(w.stage(f.name, *w.undo[f.name])["id"])
+                    w.apply(w.restore(f.name, "undo", proposal["id"])["id"])
                     self.assertEqual(f.read_bytes(), b"old")
                     w.apply(w.stage("fresh.txt", None, b"hello")["id"])
                     self.assertEqual((root / "fresh.txt").read_bytes(), b"hello")

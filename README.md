@@ -23,7 +23,7 @@ The Python app opens a local browser tab. Opening index.html directly does not s
 
 1. Choose **Set API workers to 4** and press Enter.
 2. Select **Review · api/config.yml**, check the highlighted lines and click **Apply change**.
-3. Open the file and choose **Restore previous** to review the reverse change.
+3. Click **Undo** in the assistant panel. Check the reverse diff and choose **Revert changes** to restore two workers.
 
 ![A proposed API worker change awaiting approval](review.png)
 
@@ -46,7 +46,7 @@ Use a desktop host that launches local MCP servers over **stdio**. This mode doe
 1. On Windows run **Install.cmd**. Close the standalone demo. The installer writes a configuration example to `%LOCALAPPDATA%\Programs\vbqu\AiFTP\aiftp-mcp.json`. Merge its `aiftp` entry into your client's `mcpServers` settings without overwriting existing entries. If your client has separate command and arguments fields, use the paths in that file. On other platforms run `python aiftp_mcp.py --config` from the virtual environment to print your configuration.
 2. Restart the client and ask it to call **open_workspace**. Use the tab it opens. The Start menu launcher runs a separate session. Keep the private tab URL and credentials out of chat.
 3. Try the in-memory sample first. Open **api/config.yml → Share with MCP** and confirm. Ask the client to list shared files, read the snapshot and propose changing the worker count to 4.
-4. Choose **Review** in AiFTP and inspect the diff. Only **Apply change** in the local window writes the file. **Discard** cancels the proposal. Use **Restore previous** to stage a reversal.
+4. Choose **Review** in AiFTP and inspect the diff. Only **Apply change** in the local window writes the file. **Discard** cancels the proposal. Use **Undo** to stage a reversal.
 5. For a live workspace, use **Connect SFTP** in the MCP tab. Enter credentials and the verified host fingerprint locally. Only share text you can disclose to your client and its model. No built-in provider needs to be enabled.
 
 The tools are `open_workspace`, `list_shared`, `read_shared` and `propose_edit`. The client can read up to twelve explicitly shared snapshots (32 KiB each), including their relative names. It cannot browse other paths, connect to a server, approve a write or run commands. **Stop sharing** revokes future reads. It cannot retract text already sent to a client. A pending proposal still needs separate review. Applying a change revokes its snapshot. Disconnecting or ending a session clears all grants. No SFTP credentials are included in the MCP configuration.
@@ -66,7 +66,19 @@ Try “Find the default timeout for the API and propose 45 seconds.” Each requ
 
 ## Recovery and limitations
 
-Review and apply one file at a time. AiFTP checks for intervening edits and saves a plaintext copy of an existing file in `~/.aiftp/backups` before replacement. The chat records the backup path. **Restore previous** is available for the latest replacement of each file during the session. For older backups, open the target and paste the saved contents into the editor for review. Keep independent server backups.
+Review and apply one file at a time. AiFTP checks for intervening edits and saves a plaintext copy of an existing file in `~/.aiftp/backups` before replacement. The chat records the backup path.
+
+- **Discard** removes an unapproved proposal without writing anything.
+- **Undo** opens a reverse diff for an applied edit. Confirm with **Revert changes**, or choose **Cancel** to keep the current file.
+- **Redo** opens the forward diff. Confirm with **Reapply changes**. Applying a different edit clears redo for that file.
+- **Change history** (clock icon) shows the next available actions per file, including edits from MCP, the built-in assistant and the editor. Click a file name to inspect its current contents. Clearing chat leaves history intact.
+- History keeps up to 40 recent replacements across the current session. Disconnecting, reconnecting or exiting clears it. AiFTP refuses to overwrite a file that has changed since the selected revision. Creating a file is excluded because undoing creation would delete it.
+
+![Undo an applied change](undo.png)
+
+![Check the reverse diff before restoring](revert.png)
+
+For older backups, open the target and paste the saved contents into the editor for review. Keep independent server backups.
 
 Overwriting requires the SFTP POSIX rename extension and permission to create temporary files. Replacements preserve ordinary mode bits but ownership and ACLs can change. Avoid simultaneous writers. A final check cannot eliminate every race. Review server-specific syntax before applying. New files have no previous version.
 

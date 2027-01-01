@@ -88,7 +88,7 @@ def propose_edit(snapshot: str, find: str, replacement: str) -> str:
         check(not any(ord(ch)<32 and ch not in "\r\n\t" or
                       0x202a<=ord(ch)<=0x202e or 0x2066<=ord(ch)<=0x2069
                       for ch in replacement), "Unsupported control character.")
-        instance.w.stage(path, data.encode(), updated.encode())
+        instance.w.stage(path, data.encode(), updated.encode(), "MCP")
         instance.last = time.monotonic()
     return "Proposed only. Review the diff in AiFTP and choose Apply change or Discard."
 

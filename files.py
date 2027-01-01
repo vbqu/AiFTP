@@ -192,9 +192,38 @@ class Workspace:
     def __init__(self, fs):
         self.fs = fs
         self.pending = {}
-        self.undo = {}
+        self.past = []
+        self.future = []
+        self.sources = {}
+        self.moves = {}
 
-    def stage(self, p, old, new):
+    def history(self):
+        rows = {}
+        for direction, stack in (("undo", self.past), ("redo", self.future)):
+            for ident, path, _, _, source in reversed(stack):
+                row = rows.setdefault(path, {"path": path})
+                if direction not in row:
+                    row[direction] = dict(id=ident, source=source)
+        return list(rows.values())
+
+    def restore(self, path, direction, expected=None):
+        check(direction in ("undo", "redo"), "Invalid history direction.")
+        stack = self.past if direction == "undo" else self.future
+        record = next((r for r in reversed(stack) if r[1] == path), None)
+        check(record and record[0] == expected, "History changed. Refresh first.")
+        _, _, before, after, source = record
+        old, new = (after, before) if direction == "undo" else (before, after)
+        check(self.fs.read(path) == old, "File changed elsewhere. Nothing was overwritten.")
+        proposal = self.stage(path, old, new, source)
+        self.moves[proposal["id"]] = (direction, record)
+        return proposal
+
+    def discard(self, ident):
+        del self.pending[ident]
+        self.moves.pop(ident, None)
+        self.sources.pop(ident, None)
+
+    def stage(self, p, old, new, source="Editor"):
         clean(p)
         text(new)
         check(old != new, "No changes to review.")
@@ -205,6 +234,7 @@ class Workspace:
         )
         ident = secrets.token_hex(16)
         self.pending[ident] = (p, old, new)
+        self.sources[ident] = source
         return dict(
             id=ident,
             path=p,
@@ -232,11 +262,30 @@ class Workspace:
                     f.flush()
                     os.fsync(f.fileno())
         self.fs.write(p, new, old)
-        del self.pending[ident]
-        if old is not None:
-            self.undo[p] = (new, old)
+        move = self.moves.get(ident)
+        source = self.sources[ident]
+        self.discard(ident)
         check(
             self.fs.read(p) == new,
             "Write completed but verification failed. Reload the server file.",
         )
+        if move:
+            direction, record = move
+            origin, target = (self.past, self.future) if direction == "undo" else (self.future, self.past)
+            origin.remove(record)
+            target.append(record)
+        else:
+            self.future = [r for r in self.future if r[1] != p]
+            previous = next((r for r in reversed(self.past) if r[1] == p), None)
+            if previous and previous[3] != old:
+                self.past = [r for r in self.past if r[1] != p]
+            if old is not None:
+                self.past.append((ident, p, old, new, source))
+                # Trim the oldest undo or furthest redo, never a staged revision.
+                protected = {record[0] for _, record in self.moves.values()}
+                for stack in (self.past, self.future):
+                    if len(self.past) + len(self.future) <= 40:
+                        break
+                    if stack and stack[0][0] not in protected:
+                        stack.pop(0)
         return dict(backup=str(dest) if dest else None)
