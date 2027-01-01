@@ -16,10 +16,19 @@ try:
         p.goto(proc.stdout.readline().strip())
         p.wait_for_selector("#files button")
         p.screenshot(path="preview.png")
+        p.keyboard.press("/")
+        assert p.evaluate("document.activeElement.id")== "filter"
+        p.fill("#filter","json")
+        assert p.locator("#files button").count()==1
+        p.keyboard.press("Escape")
+        p.click("[data-sort=size]")
+        assert p.locator("#files button b").all_inner_texts()[5]=="server.properties"
+        p.click("[data-sort=name]")
         p.click(".hint")
         p.click("#send")
         p.click("#pending button")
         assert "+workers: 4" in p.inner_text("#diff")
+        assert "+1 added" in p.inner_text("#summary")
         p.screenshot(path="review.png")
         p.click("#apply")
         p.wait_for_selector("#dialog", state="hidden")
@@ -36,7 +45,10 @@ try:
         p.click("#new")
         p.fill("#filename", "notes.txt")
         p.fill("#editor", "Hello")
-        p.click("#propose")
+        p.once("dialog", lambda d: d.dismiss())
+        p.click("#close")
+        assert p.input_value("#editor")=="Hello"
+        p.press("#editor","Control+Enter")
         p.click("#apply")
         p.wait_for_selector("#dialog", state="hidden")
         p.get_by_text("notes.txt", exact=True).first.click()
@@ -51,6 +63,13 @@ try:
             assert p.evaluate(
                 "document.documentElement.scrollWidth <= innerWidth"
             ), width
+        p.set_viewport_size(dict(width=390,height=844))
+        p.click("#filesTab")
+        p.get_by_text("web",exact=True).first.click()
+        p.get_by_text("index.html",exact=True).wait_for()
+        p.get_by_role("button",name="Root",exact=True).last.click()
+        p.get_by_text("compose.yaml",exact=True).wait_for()
+        p.click("#assistantTab")
         p.click("#model")
         p.select_option("#service", "Ollama")
         p.fill("#modelid", "test")

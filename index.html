@@ -567,6 +567,113 @@
         animation: rotate 0.75s linear infinite;
       }
     }
+    :root {
+      --gold:#ffd178; --focus:#ffce70; --edge:#ffffff15; --muted:#a3a6af;
+    }
+    body {background:#0e0f12; font-family:Inter,"Segoe UI",Arial,sans-serif}
+    header {background:#151619; height:62px; padding:0 24px}
+    .brand {font-size:20px; letter-spacing:-.8px}
+    .brand svg {width:27px;height:27px}
+    .brand path {fill:var(--gold)}
+    button,input,select,textarea {border-radius:8px; border-color:#ffffff21}
+    .primary,#connect {background:var(--gold);color:#20180a;font-weight:600;border-color:transparent}
+    .primary:hover:enabled,#connect:hover:enabled {background:#ffdf9e;color:#19130b}
+    #connect.live {background:transparent;color:#ffc1bc;border-color:#ffb5ad45}
+    #status {gap:9px; font-family:Consolas,monospace}
+    .dot {width:7px;height:7px;box-shadow:0 0 0 4px #68dda318}
+    main {height:calc(100dvh - 62px);grid-template-columns:clamp(355px,32vw,490px) minmax(0,1fr)}
+    section:first-child {background:#141519}
+    .title {height:62px;padding:0 22px;font-size:15px;letter-spacing:-.25px}
+    .title .row {gap:10px}
+    .title .row>svg {width:18px;height:18px;color:#bbbfc8}
+    .tag {border:1px solid #ffffff16;background:#ffffff06;padding:2px 7px;border-radius:6px;letter-spacing:0;font:11px/1.5 monospace}
+    #chat {padding:20px 24px}
+    #intro {margin:auto 0;align-self:center;width:min(100%,360px);padding:10px 0}
+    #art {display:block;width:100%;height:146px;margin-bottom:12px;background:radial-gradient(ellipse,#ffbd4210,transparent 64%)}
+    #blurb {text-align:center;font-size:21px;font-weight:600;color:#f6f5f2;letter-spacing:-.65px;margin:0}
+    #context {text-align:center;line-height:1.55;max-width:275px;margin:6px auto 24px;text-wrap:balance}
+    .hint {width:100%;padding:12px 13px;border:1px solid #ffffff12;background:#ffffff03;border-radius:10px;margin-top:8px}
+    .hint svg {margin-left:auto;order:2;width:15px}
+    .hint:hover:enabled {border-color:#ffce7033;background:#ffd27608}
+    .hint:hover svg,.hint:focus-visible svg {color:var(--gold)}
+    #compose {background:#1e2025;padding:12px;margin:0 18px 18px;border-radius:15px;border-color:#ffffff24;box-shadow:0 8px 24px #0002}
+    #compose:focus-within {border-color:#ffd17a99;box-shadow:0 0 0 3px #ffd17a0b}
+    #compose #send {width:32px;height:32px;border-radius:10px}
+    #provider {color:#ced0d6}
+    #prompt {height:60px}
+    #pending button {background:#ffcf7412;border-color:#ffcf742e;justify-content:flex-start;padding:10px 12px;width:100%;white-space:normal;overflow-wrap:anywhere}
+    #pending {padding:0 18px}
+    .user {background:#292c32;border-radius:14px 14px 3px 14px}
+    .answer {line-height:1.65}
+    .note {color:#a5acb9}
+    .path {padding:14px 20px;gap:6px}
+    #dir {display:flex;align-items:center;overflow:auto;gap:3px;scrollbar-width:none;min-width:0;margin:0 3px}
+    #dir button {padding:4px 6px;font-size:13px;font-family:"Segoe UI",Arial,sans-serif}
+    #dir button:last-child {color:white}
+    #dir b {color:#656973;font:16px sans-serif}
+    .search {display:flex;gap:7px;align-items:center;min-width:0;border:1px solid #ffffff17;border-radius:8px;background:#17181b;padding:0 9px;width:clamp(130px,18vw,240px)}
+    .search:focus-within {border-color:var(--focus)}
+    #filter {padding:6px 0;background:none;border:0;outline:0;max-width:none}
+    kbd {border:1px solid #ffffff21;font:11px monospace;border-radius:4px;padding:1px 5px}
+    .file {height:47px;font-size:13px;padding:0 24px;border-color:#ffffff0b}
+    .file span:first-child {gap:13px;font-size:14px}
+    .file svg {width:19px;height:19px}
+    .file span:last-child {font:12px Consolas,monospace}
+    .file:hover:enabled {background:#ffffff09}
+    .thead {height:35px;background:#17181b}
+    .thead button {color:var(--muted);justify-content:flex-start;background:none;padding:0;border:0;font-size:12px;gap:5px}
+    .thead button:last-child {justify-content:flex-end}
+    .thead button.sorted {color:#f3f4f6}
+    .thead button.sorted::after {content:"↑";color:var(--gold)}
+    .thead button.desc::after {content:"↓"}
+    #foot {padding:12px 24px}
+    dialog {border-radius:17px;background:#191b20;box-shadow:0 24px 92px #0009;padding:24px}
+    dialog::backdrop {background:#07080ac2;backdrop-filter:blur(5px)}
+    #diff {padding:12px 0;border:1px solid var(--edge);background:#101115}
+    #diff div {padding:2px 14px;display:grid;grid-template-columns:36px 36px minmax(0,1fr)}
+    #diff i {font-style:normal;color:#9196a1;font-size:12px;user-select:none}
+    #diff .hunk {color:#9bc6fa;background:#789ee512}
+    #diff .add {background:#41c9921a}
+    #diff .minus {background:#fa66791c}
+    #summary {font:13px monospace;display:flex;gap:12px}
+    #tabs {display:none}
+    @media(max-width:850px) {
+      .thead button:nth-child(2){display:none}
+      .file {padding:0 14px}
+      .title,.path {padding-inline:12px}
+      .title .row {gap:5px}
+      .title .row>svg {display:none}
+      .path {gap:0}
+      .search {width:120px}
+      kbd {display:none}
+    }
+    @media(max-height:700px) {#art{height:83px} #context{margin-bottom:10px} .hint{padding:9px}}
+    @media(max-width:690px) {
+      header {height:54px;padding:0 12px}
+      #tabs {display:flex;padding:5px 12px;gap:6px;border-bottom:1px solid var(--edge)}
+      #tabs button {flex:1;background:transparent;border:0;color:var(--muted)}
+      #tabs button[aria-pressed=true] {background:#ffffff0d;color:var(--gold)}
+      main {height:calc(100dvh - 54px - 43px);min-height:320px}
+      main:not(.browse) section:last-child,main.browse section:first-child {display:none}
+      section,section:first-child {height:100%;min-height:0}
+      .title {height:48px}
+      #chat {padding:12px 18px}
+      #art {height:105px}
+      #compose {margin:0 12px 12px}
+      #diff div {padding:2px 6px;grid-template-columns:26px 26px minmax(0,1fr);font-size:12px}
+      dialog {padding:14px}
+      .tag {font-size:10px;padding:1px 4px;max-width:88px;overflow:hidden}
+      .path input {min-width:0}
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      #art .bubble {animation:pop .42s .1s cubic-bezier(.18,.8,.2,1.3) backwards;transform-origin:161px 50px}
+      @keyframes pop {from{opacity:0;transform:translateY(7px) scale(.8)}}
+      #files.enter button:nth-child(-n+12) {animation:rise .19s ease-out backwards;animation-delay:var(--delay)}
+      #diff .add,#diff .minus {animation:rise .2s ease-out}
+      #compose {transition:box-shadow .16s,border-color .16s}
+      @media(max-width:690px){main section{animation:rise .14s ease-out}}
+    }
+
   </style>
   <body>
     <header>
@@ -587,10 +694,11 @@
         ></button>
       </div>
     </header>
+    <nav id="tabs" aria-label="Workspace"><button id="assistantTab" aria-pressed="true">Assistant</button><button id="filesTab" aria-pressed="false">Files</button></nav>
     <main>
       <section>
         <div class="title">
-          <div class="row">Chat</div>
+          <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4H20V17H10L4 21Z M8 9H16 M8 12H13"/></svg>Assistant</div>
           <div class="row">
             <button
               id="model"
@@ -608,7 +716,26 @@
         </div>
         <div id="chat">
           <div id="intro">
-            <p id="blurb"></p>
+            <svg id="art" viewBox="0 0 280 150" aria-hidden="true">
+              <defs>
+                <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff38"/></pattern>
+                <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+                <mask id="faded"><ellipse cx="140" cy="76" rx="140" ry="76" fill="url(#fade)"/></mask>
+                <linearGradient id="face" x2="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset="1" stop-color="#e99c35"/></linearGradient>
+              </defs>
+              <path d="M0 0H280V150H0Z" mask="url(#faded)" fill="url(#dots)"/>
+              <g transform="rotate(-7 135 80)">
+                <path d="M85 105V50Q85 42 94 42H115L126 53H173Q181 53 181 62V105Z" fill="#bb7827" stroke="#f1ae4c"/>
+                <rect x="94" y="52" width="77" height="49" rx="6" fill="#ffe5ae"/>
+                <path d="M86 108L80 67H120L127 61H180Q186 61 187 68L192 104Q193 113 184 113H94Q87 113 86 108Z" fill="url(#face)" stroke="#ffdb8d"/>
+                <path d="M96 80L104 86L98 92M110 92H121" fill="none" stroke="#79430a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g class="bubble">
+                <path d="M155 26H194Q202 26 202 34V51Q202 59 194 59H168L157 68V59Q147 59 147 51V34Q147 26 155 26Z" fill="#272b32" stroke="#676c77"/>
+                <circle cx="164" cy="43" r="2" fill="#fff"/><circle cx="174" cy="43" r="2" fill="#fff"/><circle cx="184" cy="43" r="2" fill="#fff"/>
+              </g>
+            </svg>
+<p id="blurb"></p><p id="context"></p>
             <div id="ideas"></div>
           </div>
           <div id="messages"></div>
@@ -654,14 +781,14 @@
           <button class="ghost" id="home" data-icon="home" title="Root"></button
           ><button class="ghost" id="up" data-icon="up" title="Parent"></button
           ><span id="dir"></span
-          ><input
+          ><label class="search"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="6.8"/><path d="M15 15L21 21"/></svg><input
             id="filter"
             placeholder="Filter files…"
             aria-label="Filter files"
-          />
+          /><kbd>/</kbd></label>
         </div>
         <div class="file thead">
-          <span>Name ↑</span><span>Type</span><span>Size</span>
+          <button data-sort="name" class="sorted">Name</button><button data-sort="type">Type</button><button data-sort="size">Size</button>
         </div>
         <div id="files"></div>
         <div class="spread" id="foot">
@@ -794,39 +921,87 @@
         $("dialog").close();
         $("form").replaceChildren();
       }
+      function allowClose() {
+        const editor=$("editor"), name=$("filename");
+        return !editor || (editor.value===editor.defaultValue && (!name||name.value===name.defaultValue))
+          || confirm("Discard your unsaved edits?");
+      }
       $("close").onclick = () => {
-        if (!working) closeModal();
+        if (!working && allowClose()) closeModal();
       };
       $("dialog").oncancel = (e) => {
         e.preventDefault();
-        if (!working) closeModal();
+        if (!working && allowClose()) closeModal();
       };
       const join = (n) => (cwd ? cwd + "/" + n : n);
-      function renderFiles() {
+      const main = document.querySelector("main");
+      function switchPane(files) {
+        main.classList.toggle("browse",files);
+        $("assistantTab").setAttribute("aria-pressed",!files);
+        $("filesTab").setAttribute("aria-pressed",files);
+      }
+      $("assistantTab").onclick=()=>switchPane(false);
+      $("filesTab").onclick=()=>{switchPane(true);breadcrumbs()};
+      document.addEventListener("keydown",e=>{
+        if($("dialog").open || e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey)return;
+        if(e.key==="/"){e.preventDefault();switchPane(true);$("filter").focus()}
+      });
+      $("filter").onkeydown=e=>{
+        if(state && e.key==="Escape"){$("filter").value="";renderFiles();$("filter").blur()}
+      };
+      let sortBy="name", descending=false;
+      const kinds={html:"HTML",css:"CSS",js:"JS",py:"Python",xml:"XML",md:"Markdown",yml:"YAML",yaml:"YAML",properties:"Properties",json:"JSON",txt:"Text",log:"Log",conf:"Config",ts:"TS",ini:"INI",toml:"TOML"};
+      const kindOf=x=>x.dir?"Folder":Object.hasOwn(kinds,x.name.split(".").pop().toLowerCase())?kinds[x.name.split(".").pop().toLowerCase()]:"File";
+      const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+      function compareFiles(a,b){
+        if(a.dir!==b.dir)return a.dir?-1:1;
+        const delta=sortBy==="size"?a.size-b.size:sortBy==="type"?collator.compare(kindOf(a),kindOf(b)):0;
+        return (descending?-1:1)*(delta||collator.compare(a.name,b.name));
+      }
+      const sortButtons=document.querySelectorAll("[data-sort]");
+      sortButtons.forEach(b=>b.onclick=()=>{
+        if(!state)return;
+        descending=sortBy===b.dataset.sort?!descending:b.dataset.sort==="size";
+        sortBy=b.dataset.sort;
+        sortButtons.forEach(x=>{
+          x.classList.toggle("sorted",x===b);
+          x.classList.toggle("desc",x===b&&descending);
+          x.setAttribute("aria-label",x.textContent+(x===b?(descending?", descending":", ascending"):""));
+        });
+        renderFiles();
+      });
+      function breadcrumbs(){
+        const bar=$("dir");
+        bar.replaceChildren();
+        const parts=cwd?cwd.split("/"):[];
+        ["Root",...parts].forEach((part,i)=>{
+          const b=make("button",part,"ghost");
+          if(i)bar.append(make("b","/"));
+          b.onclick=()=>job(()=>refresh(parts.slice(0,i).join("/")));
+          bar.append(b);
+        });
+        bar.scrollLeft=bar.scrollWidth;
+      }
+      function renderFiles(enter=false) {
         const items = state.items
           .filter((x) =>
             x.name.toLowerCase().includes($("filter").value.toLowerCase()),
           )
-          .sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
+          .sort(compareFiles);
+        $("files").classList.toggle("enter",enter===true);
         $("files").replaceChildren();
         for (const item of items) {
           const { name, dir, size } = item;
           const ext = name.split(".").pop().toLowerCase();
-          const kind = dir
-            ? "Folder"
-            : {
-                html: "HTML", css: "CSS", js: "JS", py: "Python", xml: "XML",
-                yml: "YAML",
-                yaml: "YAML",
-                properties: "Properties",
-                json: "JSON",
-                txt: "Text",
-                log: "Log",
-              }[ext] || "File";
+          const kind = kindOf(item);
           const row = make("button", "", "file"),
             cell = make("span");
           cell.innerHTML = icon(dir ? "folder" : "file");
-          cell.firstChild.style.color = dir ? "#92b7ed" : "#979aa2";
+          const color=dir?"#efb952":({json:"#b29afa",yaml:"#77c8af",yml:"#77c8af",md:"#88baff",properties:"#97abbf",html:"#fb9a72",css:"#9cb9ff"})[ext]||"#a1a5ad";
+          cell.firstChild.style.color=color;
+          if(dir)cell.firstChild.setAttribute("fill",color);
+          row.style.setProperty("--delay",Math.min($("files").childElementCount,11)*14+"ms");
+          row.title=name;
           cell.append(make("b", name));
           row.append(
             cell,
@@ -854,10 +1029,11 @@
               "path",
             ),
           );
-        $("count").textContent = items.length + " items";
+        $("count").textContent = items.length + (items.length===1?" item":" items");
       }
       function renderPending(pending) {
         state.pending=pending;
+        $("assistantTab").textContent="Assistant"+(pending.length?" ("+pending.length+")":"");
         $("pending").replaceChildren();
         for(const x of pending) {
           const b=make("button","Review · "+x.path,"subtle");
@@ -881,8 +1057,11 @@
 
         if (cwd !== path) $("filter").value = "";
         cwd = path;
+        const enter=!state||direction!==0;
         state = data;
-        $("dir").textContent = "/" + cwd;
+        breadcrumbs();
+        $("connect").classList.toggle("live",!data.demo);
+        $("filesTab").textContent=data.demo?"Files · Demo":"Files · SFTP";
         $("dir").title = "/" + cwd;
         $("up").disabled = !cwd;
         $("status").replaceChildren(
@@ -902,10 +1081,11 @@
         if(data.mcp)$("kind").textContent += " · MCP ("+data.shared.length+")";
         $("blurb").textContent =
           data.provider === "Demo"
-            ? "Try a sample change"
+            ? "What should we change?"
             : data.provider === "Off"
               ? "Choose a model in AI settings."
               : "Ask about this folder";
+        $("context").textContent=data.provider==="Demo"?"Try a request on the sample server. Review the diff before you apply it.":data.provider==="Off"?"Connect a provider to ask about your files.":"Changes wait for your approval.";
         $("ideas").replaceChildren();
         const ideas =
           data.provider === "Demo"
@@ -923,13 +1103,13 @@
           };
           $("ideas").append(b);
         });
-        renderFiles();
+        renderFiles(enter);
         if (direction) {
           $("files").scrollTop = 0;
           slideIn($("files"), direction * 9);
         }
       }
-      $("filter").oninput = renderFiles;
+      $("filter").oninput = ()=>{if(state)renderFiles()};
       bind("up", () => refresh(cwd.split("/").slice(0, -1).join("/")));
       bind("home", () => refresh(""));
       bind("refresh", () => refresh());
@@ -1076,6 +1256,7 @@
           bind("share",async()=>{
             if(enable && content()!==before) throw Error("Reopen the saved file before sharing.");
             if(enable && !confirm("Share the saved path and text with your MCP client and its model? Check for secrets and private data first."))return;
+            if (!enable && !allowClose()) return;
             await api("share",{path,before,enable});
             closeModal();
             await refresh();
@@ -1084,6 +1265,14 @@
         }
         if (before === null) $("filename").value = path;
         $("editor").value = initial;
+        $("editor").defaultValue = $("editor").value;
+        if ($("filename")) $("filename").defaultValue=path;
+        $("editor").onkeydown=e=>{
+          if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){
+            e.preventDefault();
+            $("propose").click();
+          }
+        };
         const content = () =>
           before?.includes("\r\n")
             ? $("editor").value.replaceAll("\n", "\r\n")
@@ -1097,6 +1286,7 @@
         });
         if (undo)
           bind("undo", async () => {
+            if (!allowClose()) return;
             const r = await api("undo", { path });
             await refresh();
             await review(r.id);
@@ -1142,7 +1332,7 @@
         const r = await api("diff", { id });
         modal(
           r.path,
-          '<p id="explain"></p><pre id="diff"></pre><div class="spread"><button id="discard">Discard</button><button id="apply" class="primary">Apply change</button></div>',
+          '<p id="explain"></p><div id="summary"></div><pre id="diff"></pre><div class="spread"><button id="discard">Discard</button><button id="apply" class="primary">Apply change</button></div>',
           true,
         );
         $("explain").textContent = state.demo
@@ -1150,19 +1340,21 @@
           : r.new
             ? "Create a new file on this server."
             : "A plaintext backup will be saved locally before writing.";
-        for (let line of r.lines) {
-          $("diff").append(
-            make(
-              "div",
-              line.replace(/\r?\n$/, "") || " ",
-              line.startsWith("+")
-                ? "add"
-                : line.startsWith("-")
-                  ? "minus"
-                  : "",
-            ),
-          );
+        let before=0,after=0,added=0,removed=0;
+        for(const raw of r.lines.slice(2)){
+          const line=raw.replace(/\r?\n$/,"");
+          const hunk=line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/);
+          const cls=hunk?"hunk":line.startsWith("+")?"add":line.startsWith("-")?"minus":"";
+          if(hunk){before=+hunk[1];after=+hunk[2]}
+          if(cls==="add")added++;
+          if(cls==="minus")removed++;
+          const row=make("div","",cls);
+          row.append(make("i",hunk||cls==="add"?"":before++),
+                     make("i",hunk||cls==="minus"?"":after++),
+                     make("span",line||" "));
+          $("diff").append(row);
         }
+        $("summary").append(make("span","+"+added+" added","add"),make("span","−"+removed+" removed","minus"));
         if (!r.lines.length) $("diff").textContent = "Create an empty file.";
         for (let a of ["apply", "discard"])
           bind(a, async () => {

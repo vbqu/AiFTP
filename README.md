@@ -27,6 +27,12 @@ The Python app opens a local browser tab. Opening index.html directly does not s
 
 ![A proposed API worker change awaiting approval](review.png)
 
+## Navigate the workspace
+
+Use **/** to filter the current folder and **Esc** to clear the filter. Click a column heading to sort, or a folder in the path to go back. On small screens, switch between **Assistant** and **Files**. The assistant tab counts proposals waiting for review.
+
+In the editor, **Ctrl+Enter** or **Cmd+Enter** opens a numbered diff. Check the original and new lines before choosing **Apply change**. Closing a review keeps the proposal pending.
+
 ## Connect your server
 
 Use **Connect SFTP** with a password-based account, port, server folder and the SHA256 host key fingerprint from your provider. Use a dedicated SFTP account limited on the server to the intended folder. The client skips symbolic links. Limit access on the server even when using a smaller workspace in AiFTP.
